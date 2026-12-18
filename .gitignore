@@ -1,0 +1,51 @@
+# ============================================================================
+# Dataset CICIoT2023 e artefatos binários pesados (NUNCA versionar no GitHub)
+# ============================================================================
+data/
+data/raw/
+data/processed/
+*.csv
+!results/tabela1_protocolo_a.csv
+!results/tabela2_loco.csv
+!results/tabela3_edge.csv
+!results/shap_feature_ranking.csv
+*.parquet
+*.feather
+*.h5
+*.pcap
+*.pcapng
+*.zip
+*.tar.gz
+
+# Modelos serializados pesados
+models/
+*.pkl
+*.joblib
+*.model
+*.ubj
+*.pt
+*.pth
+*.onnx
+
+# Pastas temporárias de teste
+tmp_smoke_test/
+tmp/
+
+# Python / Ambientes virtuais / Jupyter
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+
+# Sistema operacional / IDEs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

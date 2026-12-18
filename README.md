@@ -1,0 +1,143 @@
+# Detecção Explicável de Botnets IoT com Aprendizado de Máquina (CICIoT2023)
+
+Projeto de Pesquisa e Desenvolvimento da disciplina **Segurança de Informação** — Bacharelado em Ciência da Computação, **Universidade Federal do Agreste de Pernambuco (UFAPE)**, período **2026.2** (Prof. Sérgio Mendonça).
+
+> **Pergunta de Pesquisa (Tema 8 – Botnets IoT):**  
+> *Qual é o desempenho e a explicabilidade de modelos de aprendizado de máquina na detecção de botnets IoT com o CICIoT2023?*
+
+---
+
+## Equipe
+
+| Integrante | E-mail institucional | Vínculo | Papel Scrum *(definir na S1)* |
+| :--- | :--- | :--- | :--- |
+| **Matheus Windson Libório Araújo** | `matheus.windson@ufape.edu.br` | Discente — BCC/UFAPE | `[A definir: PO / SM / Dev]` |
+| **Vinicius Freire Pereira** | `vinicius.freire@ufape.edu.br` | Discente — BCC/UFAPE | `[A definir: PO / SM / Dev]` |
+| **Fernando Vinicius dos Santos Almeida** | `fernando.almeida@ufape.edu.br` | Discente — BCC/UFAPE | `[A definir: PO / SM / Dev]` |
+
+---
+
+## Documentação Principal (Google Docs)
+
+* **Artigo Científico (Aba 1):** [Abrir no Google Docs](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.0)
+* **Plano de Ação – Sprints 1 a 8 (Aba 2):** [Abrir no Google Docs](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.vlrdorxqhaw4)
+
+---
+
+## Escopo do Projeto (Tema 8)
+
+* **Versão Mínima (S5):** pré-processamento sem vazamento de dados no CICIoT2023 + treinamento e avaliação de **Random Forest** e **XGBoost** (Acurácia, Precisão, Recall, Macro-F1, ROC-AUC, PR-AUC, FPR e matrizes de confusão).
+* **Versão Intermediária (S6–S7):** explicabilidade global e local com **SHAP (`TreeExplainer`)** + teste de generalização para ataques não vistos (**Protocolo B – Leave-One-Category-Out, LOCO**).
+* **Extensão para Borda (S7):** poda de atributos via top-*k* SHAP + medição de tamanho serializado (MB), pico de RAM (MB) e latência média e P95 (µs/fluxo); opcionalmente comparação com **MLP compacta (PyTorch)**.
+
+![Arquitetura do Pipeline Experimental](docs/figura_pipeline.png)
+
+---
+
+## Estrutura do Repositório
+
+```text
+projeto-seguranca/
+├── README.md                          # Visão geral, equipe, reprodução e cronograma
+├── .gitignore                         # Ignora datasets brutos/Parquet, modelos binários e venv
+├── requirements.txt                   # Dependências Python fixadas
+├── Code/                              # Pipeline reproduzível (Passos 1–8 do Tema 8)
+│   ├── setup_env.sh                   # Setup do ambiente (Linux / macOS / Colab)
+│   ├── setup_env.ps1                  # Setup do ambiente (Windows PowerShell)
+│   ├── utils.py                       # Mapeamento 33 ataques -> 7 categorias + utilitários
+│   ├── 01_prepare_data.py             # Passos 1–3: limpeza, Parquet, EDA e split anti-vazamento
+│   ├── 02_train_models.py             # Passo 4: escalonamento no treino, RF, XGBoost (+ MLP opc.)
+│   ├── 03_evaluate.py                 # Passos 5 e 7: métricas (Tabela 1), curvas e LOCO (Tabela 2)
+│   ├── 04_explain_edge.py             # Passos 6 e 8: SHAP TreeExplainer e custo de borda (Tabela 3)
+│   └── run_all.py                     # Execução sequencial do pipeline completo
+├── notebooks/                         # Exploração interativa (EDA / Colab)
+├── docs/
+│   ├── figura_pipeline.png            # Diagrama da arquitetura anti-vazamento (S4)
+│   ├── figura_cronograma.png          # Roadmap Sprints 1–8
+│   ├── referencias.md                 # 25 referências verificadas em ABNT NBR 6023:2018 (S2)
+│   ├── referencias.bib                # Base BibTeX para eventual exportação em formato SBC
+│   ├── BACKLOG_18_ISSUES.md           # Backlog completo (18 Issues) para cadastro no GitHub
+│   ├── fichamentos/                   # Fichamentos dos 5 artigos-base do Tema 8 (S2)
+│   └── sprint_reviews/                # Roteiros cronometrados (≤ 5 min) para S1–S8
+├── results/                           # Métricas (JSON/CSV) e figuras reais (PNG 300 DPI)
+├── article/                           # Espelho versionado do artigo e fluxo de Pull Request (S3–S8)
+├── scripts/                           # Automação de criação de labels, milestones e Issues via gh CLI
+└── .github/                           # Templates de Issue e Pull Request (Checklist Apêndice B)
+```
+
+---
+
+## Cronograma até a Sprint 8
+
+| Sprint | Foco | Entregável no GitHub |
+| :---: | :--- | :--- |
+| **S1** | Iniciação e Planejamento | Repositório criado, `README.md`, `.gitignore`, Board (4 colunas) e **≥ 10 Issues** (18 planejadas). |
+| **S2** | Revisão Bibliográfica I | 5 fichamentos em `docs/fichamentos/`, Issues de leitura fechadas, `docs/referencias.md`. |
+| **S3** | Revisão II e Metodologia | Seções "Trabalhos Relacionados" e "Metodologia" versionadas em `article/`. |
+| **S4** | Setup da Implementação | `requirements.txt`, `Code/setup_env.*`, `docs/figura_pipeline.png` e download do CICIoT2023. |
+| **S5** | Implementação (Parte I) | 1ª versão funcional da PoC (`01_prepare_data.py` executado + EDA em `results/`). |
+| **S6** | Implementação (Parte II) | Treino e métricas iniciais (`02_train_models.py`, `03_evaluate.py` + esboço de Resultados). |
+| **S7** | Análise e Discussão | LOCO, SHAP, análise de borda (`04_explain_edge.py`), dados/gráficos em `results/` + Seção 4 completa. |
+| **S8** | Artigo Rascunho 1.0 | Rascunho completo em `article/` + **Pull Request** `draft/artigo-v1.0` revisado pelo PO. |
+
+---
+
+## Como Reproduzir o Experimento
+
+### 1. Configurar o ambiente isolado
+**Windows (PowerShell):**
+```powershell
+.\Code\setup_env.ps1
+.\.venv\Scripts\Activate.ps1
+```
+**Linux / macOS:**
+```bash
+bash Code/setup_env.sh
+source .venv/bin/activate
+```
+
+### 2. Baixar o dataset público CICIoT2023
+1. Acesse o portal oficial do Canadian Institute for Cybersecurity (UNB):  
+   <https://www.unb.ca/cic/datasets/iotdataset-2023.html>
+2. Coloque os arquivos `.csv` baixados em `data/raw/` (esta pasta está no `.gitignore` e **nunca** deve ser enviada ao GitHub).
+3. Caso o hardware tenha memória limitada (8–16 GB RAM ou Google Colab gratuito), você pode executar com um subconjunto contíguo documentado de partições CSV usando `--max-files 25`.
+
+### 3. Executar o pipeline (Passos 1 a 8 do Tema 8)
+```bash
+# Passo 1–3: Limpeza, conversão Parquet float32, EDA e split por partição sem vazamento
+python Code/01_prepare_data.py --raw-dir data/raw --out-dir data/processed --results-dir results --max-files 25
+
+# Passo 4: Escalonamento (fit apenas no treino) + treino RF e XGBoost (adicione --train-mlp para MLP PyTorch)
+python Code/02_train_models.py --data-dir data/processed --models-dir models --results-dir results
+
+# Passo 5 e 7: Protocolo A (Tabela 1 + matrizes + curvas) e Protocolo B / LOCO (Tabela 2)
+python Code/03_evaluate.py --data-dir data/processed --models-dir models --results-dir results
+
+# Passo 6 e 8: SHAP TreeExplainer (figuras) + XGBoost podado top-k e custo de borda (Tabela 3)
+python Code/04_explain_edge.py --data-dir data/processed --models-dir models --results-dir results --top-k 20
+```
+Ou execute tudo em sequência:
+```bash
+python Code/run_all.py --raw-dir data/raw --max-files 25 --top-k 20
+```
+
+> **Teste rápido sem baixar o dataset (validação de ambiente):**  
+> `python Code/run_all.py --demo-synthetic --out-root tmp_smoke_test`  
+> *(Use apenas para testar se o código roda no seu computador; **nunca** reporte números sintéticos no artigo!)*
+
+---
+
+## Fluxo Scrum e Convenções Git
+
+* **Board (GitHub Projects):** `Backlog` → `Em Andamento` → `Em Revisão` → `Concluído`.
+* **Branches:** `docs/<assunto>`, `feat/<assunto>`, `exp/<assunto>`, `draft/artigo-v1.0`.
+* **Commits semânticos vinculados a Issues:** `feat: implementa split LOCO sem vazamento (Closes #16)`.
+* **Sprint Review:** máximo estrito de **5 minutos** (meta de ensaio: 4 min 30 s).
+
+---
+
+## Ética, Segurança e Uso de IA Generativa
+
+* Todos os experimentos utilizam exclusivamente dados públicos do CICIoT2023 (UNB) em ambiente computacional isolado — sem execução de *malware* real nem varredura de redes externas.
+* Todas as referências e DOIs em `docs/referencias.md` foram verificados individualmente.
+* Em conformidade com o **Código de Conduta para Autores em Publicações da SBC**, eventual apoio de ferramentas de inteligência artificial generativa (na organização do plano, revisão textual ou suporte a código auxiliar) deve ser declarado explicitamente no artigo, recaindo integralmente sobre os autores a execução empírica, validação e responsabilidade científica dos resultados.
