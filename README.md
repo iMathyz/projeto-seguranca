@@ -70,18 +70,22 @@ projeto-seguranca/
 
 ---
 
-## Cronograma até a Sprint 8
+## Cronograma até a Sprint 8 (Aulas: Quintas e Sextas • Entrega S8: 18/12/2026)
 
-| Sprint | Foco | Entregável no GitHub |
-| :---: | :--- | :--- |
-| **S1** | Iniciação e Planejamento | Repositório criado, `README.md`, `.gitignore`, Board (4 colunas) e **≥ 10 Issues** (18 planejadas). |
-| **S2** | Revisão Bibliográfica I | 5 fichamentos em `docs/fichamentos/`, Issues de leitura fechadas, `docs/referencias.md`. |
-| **S3** | Revisão II e Metodologia | Seções "Trabalhos Relacionados" e "Metodologia" versionadas em `article/`. |
-| **S4** | Setup da Implementação | `requirements.txt`, `Code/setup_env.*`, `docs/figura_pipeline.png` e download do CICIoT2023. |
-| **S5** | Implementação (Parte I) | 1ª versão funcional da PoC (`01_prepare_data.py` executado + EDA em `results/`). |
-| **S6** | Implementação (Parte II) | Treino e métricas iniciais (`02_train_models.py`, `03_evaluate.py` + esboço de Resultados). |
-| **S7** | Análise e Discussão | LOCO, SHAP, análise de borda (`04_explain_edge.py`), dados/gráficos em `results/` + Seção 4 completa. |
-| **S8** | Artigo Rascunho 1.0 | Rascunho completo em `article/` + **Pull Request** `draft/artigo-v1.0` revisado pelo PO. |
+> Calendário semanal ajustado às aulas de **quinta e sexta-feira** (Sprints de 7 dias), com entrega consolidada até a Etapa 8 em **sexta-feira, 18/12/2026** (*entrega online*).
+
+| Sprint | Aulas (Qui / Sex) | Foco | Entregável no GitHub |
+| :---: | :---: | :--- | :--- |
+| **S1** | 29/10 e 30/10/2026 | Iniciação e Planejamento | Repositório criado, `README.md`, `.gitignore`, Board (4 colunas) e **≥ 10 Issues** (22 cadastradas). |
+| **S2** | 05/11 e 06/11/2026 | Revisão Bibliográfica I | 5 fichamentos em `docs/fichamentos/`, Issues de leitura fechadas, `docs/referencias.md`. |
+| **S3** | 12/11 e 13/11/2026 | Revisão II e Metodologia | Seções "Trabalhos Relacionados" e "Metodologia" versionadas em `article/`. |
+| **S4** | 19/11 e 20/11/2026* | Setup da Implementação | `requirements.txt`, `Code/setup_env.*`, `docs/figura_pipeline.png` e download do CICIoT2023. |
+| **S5** | 26/11 e 27/11/2026 | Implementação (Parte I) | 1ª versão funcional da PoC (`01_prepare_data.py` executado + EDA em `results/`). |
+| **S6** | 03/12 e 04/12/2026 | Implementação (Parte II) | Treino e métricas iniciais (`02_train_models.py`, `03_evaluate.py` + esboço de Resultados). |
+| **S7** | 10/12 e 11/12/2026 | Análise e Discussão | LOCO, SHAP, análise de borda (`04_explain_edge.py`), dados/gráficos em `results/` + Seção 4 completa. |
+| **S8** | 17/12 e **18/12/2026** | Artigo Rascunho 1.0 | Rascunho completo em `article/` + **Pull Request** `draft/artigo-v1.0` revisado pelo PO. |
+
+*\*Nota: 20/11/2026 é feriado nacional (Dia da Consciência Negra); entrega da S4 antecipada para Qui 19/11 ou submetida online.*
 
 ---
 
