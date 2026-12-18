@@ -9,11 +9,11 @@ Projeto de Pesquisa e Desenvolvimento da disciplina **Segurança de Informação
 
 ## Equipe
 
-| Integrante | E-mail institucional | Vínculo | Papel Scrum *(definir na S1)* |
+| Integrante | E-mail institucional | Vínculo | Papel Scrum |
 | :--- | :--- | :--- | :--- |
-| **Matheus Windson Libório Araújo** | `matheus.windson@ufape.edu.br` | Discente — BCC/UFAPE | `[A definir: PO / SM / Dev]` |
-| **Vinicius Freire Pereira** | `vinicius.freire@ufape.edu.br` | Discente — BCC/UFAPE | `[A definir: PO / SM / Dev]` |
-| **Fernando Vinicius dos Santos Almeida** | `fernando.almeida@ufape.edu.br` | Discente — BCC/UFAPE | `[A definir: PO / SM / Dev]` |
+| **Vinicius Freire Pereira** | `vinicius.freire@ufape.edu.br` | Discente — BCC/UFAPE | **Product Owner (PO)** |
+| **Fernando Vinicius dos Santos Almeida** | `fernando.almeida@ufape.edu.br` | Discente — BCC/UFAPE | **Scrum Master (SM)** |
+| **Matheus Windson Libório Araújo** | `matheus.windson@ufape.edu.br` | Discente — BCC/UFAPE | **Time de Desenvolvimento (Dev)** |
 
 ---
 
