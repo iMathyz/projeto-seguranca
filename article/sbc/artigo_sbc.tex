@@ -1,0 +1,313 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage{ifxetex,ifluatex}
+\ifxetex
+  \usepackage[T1]{fontenc}
+\else\ifluatex
+  \usepackage[T1]{fontenc}
+\else
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi\fi
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\sloppy
+
+\title{Detecção Explicável de Botnets IoT com Aprendizado\\
+de Máquina: Desempenho, Generalização e Viabilidade\\
+em Borda no Dataset CICIoT2023}
+
+\author{Matheus Windson Libório Araújo\inst{1}, Vinicius Freire Pereira\inst{1},\\
+Fernando Vinicius dos Santos Almeida\inst{1}}
+
+\address{Curso de Bacharelado em Ciência da Computação\\
+  Universidade Federal do Agreste de Pernambuco (UFAPE)\\
+  Av. Bom Pastor, s/n -- Boa Vista -- 55.292-270 -- Garanhuns -- PE -- Brasil
+  \email{\{matheus.windson, vinicius.freire, fernando.almeida\}@ufape.edu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The proliferation of IoT devices shipped with default credentials, outdated firmware, and exposed services has accelerated the rise of botnets launching large-scale attacks. Although machine learning intrusion detection systems reach high accuracy in laboratory benchmarks, operational adoption remains hindered by black-box opacity, data leakage, and degradation against unseen threats. This paper evaluates predictive performance, generalization, and explainability of Random Forest and XGBoost on 7.31 million real CICIoT2023 flows (4.53 million unique flows after deduplication) under a strict anti-leakage barrier. On 667,743 unseen binary test flows, Random Forest reached 98.77\% accuracy and 0.9109 Macro-F1, whereas XGBoost cut the false positive rate fourfold (1.70\% vs.\ 6.80\%), both attaining 0.9999 PR-AUC. Under Leave-One-Category-Out testing, unseen Mirai floods kept 100\% recall, whereas Spoofing and Recon dropped by up to 60.51 percentage points in XGBoost. SHAP TreeExplainer identified \texttt{Number}, \texttt{HTTPS}, \texttt{Tot sum}, \texttt{Max}, and \texttt{IAT} as key drivers, enabling a 20-feature pruned XGBoost model of 364~KB at 1.795~$\mu$s/flow for edge gateways.
+\end{abstract}
+
+\begin{resumo}
+A expansão de dispositivos IoT com credenciais padrão, \textit{firmware} desatualizado e serviços expostos impulsionou botnets capazes de executar ataques distribuídos em larga escala. Embora sistemas de detecção de intrusão baseados em aprendizado de máquina alcancem elevada acurácia em laboratório, sua adoção operacional sofre com opacidade decisória, vazamento de dados e degradação frente a ameaças inéditas. Este artigo avalia desempenho, generalização e explicabilidade de Random Forest e XGBoost sobre 7,31 milhões de fluxos reais do CICIoT2023 (4,53 milhões após deduplicação), sob barreira anti-vazamento. Em 667.743 fluxos binários de teste, Random Forest atingiu 98,77\% de acurácia e Macro-F1 de 0,9109, enquanto XGBoost reduziu em quatro vezes a taxa de falsos positivos (1,70\% vs.\ 6,80\%), ambos com PR-AUC de 0,9999. Na avaliação \textit{Leave-One-Category-Out}, ataques Mirai não vistos mantiveram 100\% de \textit{recall}, mas \textit{Spoofing} e \textit{Recon} caíram até 60,51 pontos percentuais no XGBoost. A análise SHAP destacou \texttt{Number}, \texttt{HTTPS}, \texttt{Tot sum}, \texttt{Max} e \texttt{IAT}, viabilizando um XGBoost podado (20 atributos) de 364~KB e 1,795~$\mu$s/fluxo para borda.
+\end{resumo}
+
+\section{Introdução}
+
+A rápida disseminação de dispositivos de Internet das Coisas (IoT) incorporou bilhões de câmeras IP, roteadores residenciais, gravadores digitais de vídeo e sensores industriais à infraestrutura global de redes. Por restrições severas de custo, energia e ciclo de lançamento, grande parte desses equipamentos é comercializada com senhas padrão de fábrica, ausência de mecanismos seguros de atualização de \textit{firmware} e interfaces administrativas expostas. Essa fragilidade sistêmica favorece o sequestro automatizado de dispositivos para a formação de \textit{botnets} --- redes coordenadas de nós infectados controladas remotamente por um atacante. A gravidade desse vetor consolidou-se com a botnet Mirai, que recrutou cerca de 600 mil dispositivos vulneráveis por meio de varredura Telnet e desferiu ataques volumétricos de negação de serviço distribuído (DDoS) em escala de terabits por segundo contra provedores essenciais da Internet \cite{antonakakis2017,kolias2017}. Embora diretrizes recentes do \textit{National Institute of Standards and Technology} (NIST), como o relatório NIST IR 8259r1, ampliem os requisitos de segurança para todo o ciclo de vida dos produtos IoT \cite{fagan2026}, o parque legado de equipamentos inseguros mantém as botnets como ameaça crítica.
+
+Para conter tais ataques antes que saturem enlaces corporativos ou comprometam serviços essenciais, sistemas de detecção de intrusão (IDS) baseados em aprendizado de máquina têm complementado regras estáticas baseadas em assinaturas. Nesse contexto, o conjunto de dados público CICIoT2023 representa um avanço expressivo ao capturar tráfego em uma topologia física composta por 105 dispositivos IoT reais, englobando 33 ataques distribuídos em sete categorias --- DDoS, DoS, \textit{Recon}, \textit{Web-based}, \textit{Brute Force}, \textit{Spoofing} e Mirai --- além de tráfego benigno \cite{neto2023,unb2023ciciot}. Estudos recentes reportam taxas de acerto superiores a 99\% nessa base mediante modelos baseados em árvores e redes neurais profundas \cite{ullah2025,almahaqeri2026}.
+
+Contudo, métricas agregadas próximas de 100\% em avaliações fechadas raramente refletem a robustez operacional exigida em centros de operação de segurança (SOC) e em \textit{gateways} de borda. A literatura especializada aponta três desafios persistentes que comprometem a confiabilidade desses detectores. Em primeiro lugar, erros sutis no fluxo experimental --- como o vazamento de estatísticas do conjunto de teste para o treino (\textit{data snooping}), milhões de fluxos duplicados e o desequilíbrio extremo entre classes --- inflacionam artificialmente os resultados \cite{arp2022,flood2024}. Em segundo lugar, modelos complexos operam como caixas-pretas, impedindo que analistas compreendam quais atributos motivaram um alerta e validem se o classificador aprendeu comportamento malicioso genuíno ou atalhos espúrios de coleta \cite{neupane2022,kalakoti2024}. Em terceiro lugar, permanece limitada a compreensão sobre o quanto detectores treinados em ataques conhecidos degradam frente a famílias inéditas e qual o custo real de memória e latência para execução próxima à borda IoT \cite{sarhan2023,alshurbaji2025}.
+
+Diante dessas lacunas, este trabalho busca responder à seguinte pergunta de pesquisa: \textbf{qual é o desempenho e a explicabilidade de modelos de aprendizado de máquina na detecção de botnets IoT com o CICIoT2023?} O objetivo geral consiste em avaliar comparativamente classificadores baseados em comitês de árvores --- Random Forest e XGBoost --- quanto à eficácia em ataques conhecidos e não vistos, à interpretabilidade de suas decisões e à viabilidade computacional em borda. Como objetivos específicos, estabelecem-se: (i) estruturar e executar um \textit{pipeline} de pré-processamento e divisão livre de vazamento de dados sobre partições reais do CICIoT2023; (ii) mensurar o desempenho em classificação binária e multiclasse (8 categorias) com métricas sensíveis ao desbalanceamento, incluindo Macro-F1, PR-AUC e Taxa de Falsos Positivos (FPR); (iii) quantificar a queda de generalização em categorias retidas do treinamento via protocolo \textit{Leave-One-Category-Out} (LOCO); e (iv) aplicar valores SHAP (\textit{SHapley Additive exPlanations}) via \texttt{TreeExplainer} para auditar os atributos determinantes e avaliar um detector podado voltado a dispositivos de borda.
+
+O restante deste artigo organiza-se da seguinte maneira. A Seção~2 apresenta a fundamentação teórica e os trabalhos relacionados. A Seção~3 detalha a metodologia experimental, a barreira anti-vazamento e os aspectos éticos e de reprodutibilidade. A Seção~4 analisa os resultados empíricos e as limitações observadas. Por fim, a Seção~5 apresenta as considerações finais e os trabalhos futuros.
+
+\section{Fundamentação Teórica e Trabalhos Relacionados}
+
+\subsection{Ameaças de Botnets em Redes IoT}
+
+Uma botnet IoT constitui uma rede sobreposta de dispositivos embarcados comprometidos (\textit{bots}) que executam comandos enviados por uma infraestrutura de comando e controle (C2). Diferentemente de botnets tradicionais baseadas em computadores pessoais, dispositivos IoT operam continuamente, possuem limitada capacidade de monitoramento local e raramente recebem manutenção administrativa após a instalação. A análise retrospectiva conduzida por \cite{antonakakis2017} demonstrou que a botnet Mirai atingiu escala massiva sem depender de vulnerabilidades \textit{zero-day} sofisticadas, explorando portas Telnet (TCP 23 e 2323) com um dicionário enxuto de cerca de 60 credenciais padrão. Após o vazamento público de seu código-fonte, surgiram dezenas de variantes capazes de explorar falhas adicionais em roteadores e câmeras IP \cite{kolias2017}. Embora a revisão NIST IR 8259r1 amplie a segurança pré e pós-mercado de produtos IoT \cite{fagan2026}, a longevidade do parque legado torna indispensável a inspeção contínua de tráfego por IDS adaptativos.
+
+\subsection{Conjuntos de Dados e o Benchmark CICIoT2023}
+
+A validação empírica de IDS para IoT depende diretamente da representatividade do tráfego coletado. Bases precursoras como o N-BaIoT \cite{meidan2018} concentraram-se nas famílias Mirai e BASHLITE em nove dispositivos reais, enquanto o Bot-IoT \cite{koroniotis2019} estruturou cenários forenses em bancada simulada e o Edge-IIoTset \cite{ferrag2022} introduziu protocolos voltados tanto a arquiteturas centralizadas quanto ao aprendizado federado em IoT e IIoT. O conjunto CICIoT2023 \cite{neto2023,unb2023ciciot} supera parte dessas restrições ao empregar 105 dispositivos IoT físicos atacando uns aos outros, abrangendo 33 ataques em sete categorias e tráfego benigno (46,69 milhões de registros na distribuição completa). A Tabela~\ref{tab:datasets} contrasta essas bases de referência.
+
+\begin{table}[H]
+\centering
+\caption{Comparação entre conjuntos de dados de referência para detecção de botnets IoT.}
+\label{tab:datasets}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{2.9cm} c >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Dataset} & \textbf{Ano} & \textbf{Dispositivos} & \textbf{Escopo de Ataques} & \textbf{Diferencial / Uso em IDS} \\
+\midrule
+N-BaIoT \cite{meidan2018} & 2018 & 9 dispositivos IoT reais & 2 botnets (Mirai e BASHLITE; 10 vetores) & Pioneiro em detecção por \textit{autoencoders} sobre dispositivos reais. \\
+Bot-IoT \cite{koroniotis2019} & 2019 & Topologia simulada (\textit{testbed} virtual) & DDoS, DoS, \textit{Scan}, \textit{Keylogging}, Exfiltração & Forte foco em análise forense de rede e geração estatística de fluxos. \\
+Edge-IIoTset \cite{ferrag2022} & 2022 & Camadas IoT e IIoT (\textit{testbed} misto) & 14 ataques em 5 categorias (DoS, MITM etc.) & Projetado explicitamente para aprendizado centralizado e federado. \\
+CICIoT2023 \cite{neto2023} & 2023 & 105 dispositivos IoT físicos & 33 ataques em 7 categorias ($\approx$46,69M fluxos) & Maior diversidade física IoT-para-IoT; benchmark adotado neste estudo. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Aprendizado de Máquina, Desbalanceamento e Explicabilidade}
+
+Modelos baseados em comitês de árvores destacam-se em dados tabulares de fluxo pela capacidade de modelar interações não lineares e pela rapidez de inferência frente a redes neurais densas. O \textbf{Random Forest} \cite{breiman2001} agrega árvores independentes treinadas em amostras \textit{bootstrap} com subamostragem aleatória de atributos em cada nó, reduzindo a variância. O \textbf{XGBoost} \cite{chen2016} implementa \textit{gradient boosting} regularizado de árvores aditivas com método baseado em histogramas (\texttt{hist}) e penalização L1/L2, viabilizando alta escalabilidade sobre milhões de fluxos.
+
+Em bases realistas de intrusão, todavia, ataques volumétricos DDoS superam em ordens de grandeza classes raras como ataques \textit{web} ou força bruta. Estratégias como pesos inversos de classe, subamostragem estratificada ou sobreamostragem sintética como o SMOTE \cite{chawla2002} atenuam esse viés quando aplicadas estritamente no treino. Além disso, \cite{saito2015} demonstram que curvas ROC podem mascarar elevadas taxas de falsos positivos sob forte desbalanceamento, tornando indispensável reportar conjuntamente curvas \textit{Precision-Recall} (PR-AUC) e Macro-F1. Para vencer a opacidade dos comitês, o arcabouço SHAP \cite{lundberg2017} fundamenta-se nos valores de Shapley da teoria dos jogos cooperativos, e o algoritmo \texttt{TreeExplainer} \cite{lundberg2020} calcula valores SHAP exatos em tempo polinomial para modelos de árvore, habilitando auditorias globais e locais de cada alerta.
+
+\subsection{Trabalhos Relacionados e Lacuna de Pesquisa}
+
+Diversos estudos recentes investigaram a detecção de botnets IoT por aprendizado de máquina e profundo. No benchmark original do CICIoT2023, \cite{neto2023} reportaram 99,68\% de acurácia binária (F1 de 0,9653) com Random Forest, porém queda do F1 para 0,7193 na classificação em oito categorias apesar de 99,44\% de acurácia global, evidenciando o impacto do desbalanceamento. \cite{alshurbaji2025} revisaram sistematicamente sistemas baseados em \textit{deep learning}, ressaltando que o custo computacional, o polimorfismo das ameaças e a baixa interpretabilidade dificultam a adoção em dispositivos restritos. \cite{ullah2025} propuseram um ensemble multimodelo integrando Random Forest, regressão logística, CNN e BiLSTM sobre Bot-IoT, IoT-23 e CICIoT2023, atingindo 99,20\% de acurácia e 99,10\% de F1 no CICIoT2023. Em foco específico no CICIoT2023, \cite{almahaqeri2026} combinaram subamostragem estratificada e seleção de atributos por ganho de informação (46 para 23 variáveis) com XGBoost, alcançando 99,61\% de acurácia binária, Macro-F1 de 0,995 e latência de 0,355~$\mu$s/amostra --- com redução de 30\% a 51\% na latência e variação de acurácia dentro de $\pm$0,014 pontos percentuais (p.p.).
+
+Na frente de explicabilidade, \cite{neupane2022} formalizaram requisitos para sistemas X-IDS centrados no analista humano, enquanto \cite{kalakoti2024} avaliaram quantitativamente LIME e SHAP em botnets IoT sob métricas de fidelidade, monotonicidade, complexidade e sensibilidade --- demonstrando a superioridade do SHAP acoplado ao XGBoost --- e \cite{ebrahimi2025} exploraram CNNs explicáveis. Em paralelo, estudos críticos de metodologia em segurança \cite{arp2022,flood2024} alertaram que resultados otimistas frequentemente decorrem de vazamento de dados, fluxos duplicados ou ausência de testes fora da distribuição conhecida \cite{sarhan2023}. A Tabela~\ref{tab:relacionados} sintetiza esses trabalhos e evidencia a lacuna endereçada por esta pesquisa.
+
+\begin{table}[H]
+\centering
+\caption{Síntese comparativa de trabalhos relacionados sobre detecção de botnets IoT.}
+\label{tab:relacionados}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.85cm} >{\raggedright\arraybackslash}p{1.45cm} >{\raggedright\arraybackslash}p{1.85cm} c c c >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Estudo} & \textbf{Dataset(s)} & \textbf{Modelos} & \textbf{XAI} & \textbf{LOCO} & \textbf{Borda} & \textbf{Foco / Lacuna Observada} \\
+\midrule
+\cite{neto2023} & CICIoT2023 & LR, RF, MLP, AdaBoost, DNN & Não & Não & Não & Propõe a base e baselines; sem XAI, LOCO ou custo de borda. \\
+\cite{kalakoti2024} & Bases IoT de botnets & XGBoost + SBS & Sim & Parc. & Não & Avalia SHAP vs.\ LIME; sem latência em borda no CICIoT2023. \\
+\cite{alshurbaji2025} & Revisão (múltiplos) & Deep Learning (CNN, LSTM) & Disc. & Disc. & Disc. & Survey abrangente; aponta lacuna de modelos leves e explicáveis. \\
+\cite{ullah2025} & Bot-IoT, IoT-23, CICIoT2023 & Ensemble RF, LR, CNN, BiLSTM & Não & Não & Não & Ensemble pesado sem auditoria SHAP nem teste \textit{zero-day}. \\
+\cite{ebrahimi2025} & IoT IDS & CNN explicável & Sim & Não & Não & Combina CNN e XAI, mas sem comparar árvores enxutas tabulares. \\
+\cite{almahaqeri2026} & CICIoT2023 & XGBoost (23 atrib.) & Parc. & Não & Sim & Alta acurácia e 0,355~$\mu$s; sem SHAP local nem protocolo LOCO. \\
+\textbf{Este trabalho} & \textbf{CICIoT2023} & \textbf{RF e XGBoost} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Integra anti-vazamento, deduplicação, LOCO, TreeSHAP e borda.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Metodologia}
+
+\subsection{Caracterização e Pré-processamento do CICIoT2023}
+
+A base experimental empregada é a distribuição consolidada \texttt{MERGED\_CSV} do CICIoT2023 \cite{neto2023,unb2023ciciot}, obtida de forma pública e reproduzível. Utiliza-se um bloco contíguo de dez partições oficiais (\texttt{Merged01.csv} a \texttt{Merged10.csv}), nas quais a distribuição consolidada disponibiliza 39 atributos numéricos de fluxo (como \texttt{Header\_Length}, \texttt{Time\_To\_Live}, \texttt{Rate}, flags e contadores TCP, indicadores de protocolos como \texttt{HTTP}/\texttt{HTTPS}/\texttt{DNS}/\texttt{Telnet}/\texttt{UDP}/\texttt{TCP}/\texttt{ICMP}, estatísticas de tamanho \texttt{Tot sum}/\texttt{Min}/\texttt{Max}/\texttt{AVG}/\texttt{Std}, \texttt{IAT}, \texttt{Number} e \texttt{Variance}) mais o rótulo \texttt{Label}, preservando integralmente todas as 34 classes originais (Benigno e 33 ataques). O pipeline modela as tarefas \textbf{binária} (Benigno \textit{vs.} Ataque) e \textbf{multiclasse em 8 categorias} (\texttt{Benign}, \texttt{DDoS}, \texttt{DoS}, \texttt{Mirai}, \texttt{Recon}, \texttt{Spoofing}, \texttt{Web-based} e \texttt{Brute Force}).
+
+Os dez arquivos somam \textbf{7.307.342 fluxos brutos}, separados em ordem contígua de partição \emph{antes} de qualquer transformação estatística: sete arquivos para treino (\texttt{Merged01}--\texttt{Merged07}, 5.000.050 linhas), dois para validação (\texttt{Merged08}--\texttt{Merged09}, 1.391.102 linhas) e um arquivo reservado integralmente para teste (\texttt{Merged10.csv}, 916.190 linhas). Na limpeza estrutural (conversão para formato colunar Parquet em \texttt{float32}), foram descartados 156 registros com valores ausentes (\texttt{NaN}) ou infinitos ($\pm\infty$) --- 110 no treino, 31 na validação e 15 no teste --- e removidas \textbf{2.773.822 linhas duplicadas exatas} ($\approx$38,0\% do volume bruto), restando \textbf{4.533.364 fluxos únicos} (2.909.167 no treino, 956.454 na validação e \textbf{667.743 fluxos reais no teste}). A remoção auditada de duplicatas mitiga o viés de memorização de rajadas idênticas apontado por \cite{flood2024}. Para viabilidade de treino preservando 100\% das classes raras (\texttt{Web-based} e \texttt{Brute Force}), o treinamento supervisionado utiliza subamostragem estratificada de 442.412 fluxos do conjunto de treino, mantendo intactos todos os 667.743 fluxos do conjunto de teste.
+
+\subsection{Protocolos de Divisão e Barreira Anti-Vazamento}
+
+Seguindo as diretrizes metodológicas de \cite{arp2022} e \cite{flood2024}, o fluxo experimental impõe uma barreira estrita contra \textit{data snooping}, ilustrada na Figura~\ref{fig:pipeline}. Toda operação dependente da distribuição dos dados --- em especial o ajuste (\texttt{fit}) do escalonador robusto (\texttt{RobustScaler}, resistente a \textit{outliers} de tráfego volumétrico) e a ponderação de classes (\texttt{class\_weight="balanced\_subsample"} no Random Forest e \texttt{scale\_pos\_weight} / pesos balanceados no XGBoost) --- ocorre exclusivamente sobre a partição de treino, aplicando-se apenas \texttt{transform} à validação e ao teste.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figuras/figura1_pipeline.png}
+\caption{Arquitetura do pipeline experimental anti-vazamento para detecção explicável de botnets IoT.}
+\label{fig:pipeline}
+\end{figure}
+
+Dois protocolos complementares de avaliação foram executados sob semente pseudoaleatória fixa (\texttt{seed = 42}):
+\begin{itemize}
+  \item \textbf{Protocolo A (Ataques Conhecidos --- Divisão por Partição):} avalia os modelos sobre o arquivo \texttt{Merged10.csv} retido (667.743 fluxos únicos), evitando mistura de rajadas contíguas entre treino e teste nas tarefas binária e de 8 classes.
+  \item \textbf{Protocolo B (Ataques Não Vistos --- \textit{Leave-One-Category-Out}, LOCO):} na tarefa binária, cada uma das quatro categorias estruturalmente distintas (\texttt{Mirai}, \texttt{Recon}, \texttt{Spoofing} e \texttt{Web-based}) é removida integralmente do treino (com reajuste do \texttt{RobustScaler} em cada rodada) e avaliada apenas contra fluxos benignos inéditos no teste, quantificando a queda de cobertura ($\Delta\text{Recall}$) frente a ataques \textit{zero-day} \cite{sarhan2023}.
+\end{itemize}
+
+\subsection{Modelos, Explicabilidade e Métricas de Avaliação}
+
+Avaliaram-se dois classificadores centrais de comitê de árvores: \textbf{Random Forest} \cite{breiman2001} (\texttt{n\_estimators=150}, \texttt{max\_depth=24}, \texttt{min\_samples\_leaf=2}) e \textbf{XGBoost} \cite{chen2016} (\texttt{tree\_method="hist"}, \texttt{n\_estimators=200}, \texttt{max\_depth=8}, \texttt{learning\_rate=0.1}, \texttt{subsample=0.8}, \texttt{colsample\_bytree=0.8}, regularização $\alpha=0{,}1$ e $\lambda=1{,}0$). A explicabilidade foi conduzida com a biblioteca \texttt{shap} via \texttt{TreeExplainer} \cite{lundberg2020} sobre amostras estratificadas do conjunto de teste (2.000 fluxos com cálculo exato para o XGBoost e 500 fluxos com \texttt{approximate=True} para o Random Forest), extraindo gráficos globais (\textit{beeswarm} e ranking médio $|\text{SHAP}|$) e auditorias locais (\textit{waterfall}) em falsos positivos e falsos negativos.
+
+O desempenho preditivo foi mensurado por Acurácia, Precisão, \textit{Recall}, F1 por classe, Macro-F1, ROC-AUC, PR-AUC, Taxa de Falsos Positivos (FPR) e matrizes de confusão normalizadas. A partir do ranking SHAP, selecionaram-se os $k = 20$ atributos mais relevantes para retreinar um \textbf{XGBoost Podado} (150 árvores, profundidade 6), comparando tamanho serializado em disco (MB), pico de RAM em inferência (\texttt{tracemalloc}, sobre janela de 10.000 fluxos) e latência média e no percentil 95 ($\mu$s/fluxo, em micro-lotes de 1.024 fluxos) para aferir a viabilidade em dispositivos de borda.
+
+\subsection{Ética, Reprodutibilidade e Uso de IA Generativa}
+
+Todos os experimentos foram conduzidos exclusivamente em ambiente isolado (WSL2 Linux x86\_64, 16 núcleos lógicos, 15,48~GB de RAM, Python 3.12.3) sobre dados públicos anonimizados do CICIoT2023 \cite{unb2023ciciot}, sem execução de \textit{malware} real nem varredura de redes externas. Todo o código-fonte reproduzível (\texttt{Code/}), os fichamentos bibliográficos, os manifestos de partição e os arquivos de resultados estão disponíveis em repositório aberto em \url{https://github.com/iMathyz/projeto-seguranca}.
+
+Em conformidade com o \textbf{Código de Conduta para Autores em Publicações da Sociedade Brasileira de Computação (SBC)}, declara-se explicitamente o emprego de ferramentas de inteligência artificial generativa (Google Antigravity) exclusivamente como apoio à organização do plano de trabalho, revisão linguística, formatação LaTeX/SBC e estruturação auxiliar dos scripts de automação; a definição metodológica, a curadoria das referências, a condução dos experimentos empíricos e a responsabilidade científica integral pelo conteúdo recaem exclusivamente sobre os autores.
+
+\section{Resultados e Discussão}
+
+\subsection{Desempenho em Ataques Conhecidos (Protocolo A)}
+
+A Tabela~\ref{tab:proto_a} sumariza as métricas obtidas sobre os 667.743 fluxos únicos do conjunto de teste (\texttt{Merged10.csv}), confrontando-as com os benchmarks reportados por \cite{neto2023} e \cite{almahaqeri2026}. A Figura~\ref{fig:curvas} exibe as curvas ROC e \textit{Precision-Recall} na classificação binária.
+
+\begin{table}[H]
+\centering
+\caption{Desempenho comparativo dos modelos em ataques conhecidos no CICIoT2023 (Protocolo A, $n = 667.743$ fluxos únicos no teste).}
+\label{tab:proto_a}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+\textbf{Tarefa / Modelo} & \textbf{Acc (\%)} & \textbf{Prec (\%)} & \textbf{Rec (\%)} & \textbf{Macro-F1} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{FPR (\%)} \\
+\midrule
+Binária -- Random Forest & \textbf{98,77} & 99,78 & \textbf{98,96} & \textbf{0,9109} & 0,9970 & 0,9999 & 6,80 \\
+Binária -- XGBoost & 98,50 & \textbf{99,94} & 98,51 & 0,8992 & \textbf{0,9974} & 0,9999 & \textbf{1,70} \\
+\midrule
+8 Classes -- Random Forest & \textbf{76,12} & \textbf{67,39} & 71,05 & \textbf{0,6789} & 0,9755 & 0,7347 & \textbf{18,92} \\
+8 Classes -- XGBoost & 75,32 & 64,52 & \textbf{74,67} & 0,6498 & \textbf{0,9766} & \textbf{0,7473} & 19,47 \\
+\midrule
+Ref.\ -- RF \cite{neto2023}$^*$ & 99,68 / 99,44 & --- & --- & 0,9653 / 0,7193 & --- & --- & --- \\
+Ref.\ -- XGBoost \cite{almahaqeri2026}$^*$ & 99,61 (bin.) & --- & --- & 0,995 (bin.) & --- & --- & --- \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}
+\parbox{\textwidth}{\tiny $^*$Valores da literatura (binária / 8 classes) obtidos sem remoção de $\approx$38\% de duplicatas exatas nem split estrito por partição contígua.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figuras/figura2_curvas_binaria.png}
+\caption{Curvas ROC e \textit{Precision-Recall} de Random Forest e XGBoost na classificação binária (Protocolo A).}
+\label{fig:curvas}
+\end{figure}
+
+Na \textbf{classificação binária}, ambos os modelos atingem excelente poder discriminativo ($\text{ROC-AUC} \ge 0{,}9970$ e $\text{PR-AUC} = 0{,}9999$). Entretanto, surge um compromisso operacional relevante: enquanto o Random Forest entrega acurácia (+0,27~p.p.) e Macro-F1 (0,9109 vs.\ 0,8992) ligeiramente maiores, o \textbf{XGBoost reduz a Taxa de Falsos Positivos em quatro vezes} (1,70\%, correspondendo a 361 falsos positivos em 21.180 fluxos benignos, contra 6,80\% ou 1.441 falsos positivos no Random Forest). Em operação real sob predominância de tráfego legítimo, cortar 75\% dos falsos alarmes é decisivo para conter a fadiga operacional do SOC \cite{arp2022}.
+
+Na \textbf{classificação em 8 classes}, a remoção rigorosa de 2,77 milhões de fluxos duplicados aliada à ponderação balanceada expôs o desafio real da discriminação fina entre famílias (acurácia de 76,12\% no RF e 75,32\% no XGBoost; Macro-F1 de 0,6789 e 0,6498). A matriz de confusão da Figura~\ref{fig:cm_mc} revela três achados-chave: (i) detecção quase perfeita da botnet \textbf{Mirai} ($\text{F1} = 0{,}9976$ em ambos os modelos), além de alto desempenho em \textbf{Spoofing} (0,8825 RF; 0,8859 XGB), \textbf{Benign} (0,8284 RF; 0,8325 XGB) e \textbf{Recon} (0,7497 RF; 0,7349 XGB); (ii) concentração da perda de acurácia global na confusão entre \textbf{DDoS} e \textbf{DoS} (ambos ataques volumétricos TCP/UDP/SYN, nos quais fluxos DDoS são rotulados como DoS --- mantendo o alerta malicioso ativo, mas trocando a família); e (iii) baixa precisão nas classes ultraminoritárias \textbf{Web-based} (531 fluxos; 0,08\% do teste; $\text{F1} = 0{,}2554$ RF / 0,1846 XGB) e \textbf{Brute Force} (256 fluxos; 0,04\% do teste; $\text{F1} = 0{,}3126$ RF / 0,1683 XGB), reafirmando a insuficiência da acurácia isolada \cite{saito2015}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{figuras/figura3_cm_multiclass_rf.png}
+\caption{Matriz de confusão normalizada do Random Forest na classificação em 8 categorias (Protocolo A).}
+\label{fig:cm_mc}
+\end{figure}
+
+\subsection{Generalização para Ataques Não Vistos (Protocolo B -- LOCO)}
+
+A Tabela~\ref{tab:loco} e a Figura~\ref{fig:loco} apresentam os resultados do protocolo LOCO, no qual cada categoria listada foi removida integralmente do treinamento binário e testada apenas contra tráfego benigno inédito.
+
+\begin{table}[H]
+\centering
+\caption{Avaliação de generalização para categorias de ataque não vistas no treinamento (Protocolo B -- LOCO).}
+\label{tab:loco}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c c@{}}
+\toprule
+\textbf{Categoria Retida} & \textbf{Modelo} & \textbf{Rec.\ Conhecido (\%)} & \textbf{Rec.\ Não Visto (\%)} & \textbf{$\Delta$Recall (p.p.)} & \textbf{F1 Não Visto} & \textbf{PR-AUC} \\
+\midrule
+Mirai & Random Forest & 100,00 & \textbf{100,00} & 0,00 & 0,9833 & 1,0000 \\
+Mirai & XGBoost & 100,00 & \textbf{100,00} & 0,00 & \textbf{0,9957} & 1,0000 \\
+\midrule
+Recon & Random Forest & 61,36 & \textbf{35,50} & $-$25,86 & \textbf{0,5069} & 0,7760 \\
+Recon & XGBoost & 44,84 & 19,55 & $-$25,28 & 0,3241 & \textbf{0,7901} \\
+\midrule
+Spoofing & Random Forest & 87,22 & \textbf{52,24} & $-$34,98 & \textbf{0,6102} & 0,7060 \\
+Spoofing & XGBoost & 81,96 & 21,45 & $-$60,51 & 0,3406 & \textbf{0,7186} \\
+\midrule
+Web-based & Random Forest & 60,83 & \textbf{60,83} & 0,00 & \textbf{0,2636} & 0,2061 \\
+Web-based & XGBoost & 34,27 & 25,42 & $-$8,85 & 0,2586 & 0,2004 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figuras/figura4_loco.png}
+\caption{Comparação de \textit{Recall} entre Random Forest e XGBoost em categorias retidas do treino (Protocolo B -- LOCO).}
+\label{fig:loco}
+\end{figure}
+
+Os resultados evidenciam dois comportamentos contrastantes e cientificamente expressivos:
+\begin{enumerate}
+  \item \textbf{Transferência bem-sucedida em ameaças volumétricas:} quando \texttt{Mirai} é integralmente omitida do treino, ambos os detectores mantêm \textbf{100,00\% de \textit{Recall}} ($\Delta\text{Recall} = 0{,}00$~p.p.) e $\text{PR-AUC} = 1{,}0000$, pois as variantes Mirai compartilham padrão de rajada volumétrica semelhante ao de DDoS e DoS presentes no treinamento.
+  \item \textbf{Degradação acentuada em ameaças não volumétricas e especialização excessiva do XGBoost:} ao omitir categorias comportamentalmente distintas (\texttt{Recon}, \texttt{Spoofing} e \texttt{Web-based}), a cobertura cai fortemente --- atingindo \textbf{$-$60,51~p.p.} no XGBoost para \texttt{Spoofing} (81,96\% $\to$ 21,45\%) e \textbf{$-$25,86~p.p.} no Random Forest para \texttt{Recon}. Em todas as três categorias não volumétricas, o \textbf{Random Forest preservou maior generalização fora da distribuição} do que o XGBoost (35,50\% vs.\ 19,55\% em \texttt{Recon}; 52,24\% vs.\ 21,45\% em \texttt{Spoofing}; 60,83\% vs.\ 25,42\% em \texttt{Web-based}), confirmando o dilema entre fronteiras ajustadas para baixo FPR em ataques conhecidos e sensibilidade diante de vetores \textit{zero-day} \cite{sarhan2023}.
+\end{enumerate}
+
+\subsection{Explicabilidade com SHAP e Auditoria de Atributos}
+
+A Figura~\ref{fig:shap_beeswarm} exibe o gráfico global \textit{beeswarm} gerado pelo \texttt{TreeExplainer} sobre 2.000 fluxos estratificados do teste para o XGBoost. Os dez atributos com maior impacto médio absoluto $|\text{SHAP}|$ foram: \texttt{Number} (5,457), \texttt{HTTPS} (0,782), \texttt{Tot sum} (0,450), \texttt{Max} (0,440), \texttt{IAT} (0,435), \texttt{AVG} (0,335), \texttt{Rate} (0,322), \texttt{Std} (0,277), \texttt{Header\_Length} (0,245) e \texttt{ack\_flag\_number} (0,217), seguidos por \texttt{syn\_flag\_number}, \texttt{Min}, \texttt{Time\_To\_Live}, \texttt{syn\_count}, \texttt{psh\_flag\_number}, \texttt{DNS}, \texttt{HTTP}, \texttt{rst\_flag\_number}, \texttt{fin\_flag\_number} e \texttt{UDP}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.76\textwidth]{figuras/figura5_shap_beeswarm.png}
+\caption{Importância global e direção de impacto dos top-15 atributos via SHAP \texttt{TreeExplainer} (\textit{beeswarm}) no XGBoost.}
+\label{fig:shap_beeswarm}
+\end{figure}
+
+A inspeção global e a auditoria local de erros (exemplificada pelo gráfico \textit{waterfall} de um falso positivo na Figura~\ref{fig:shap_fp}) destacam duas conclusões operacionais alinhadas a \cite{arp2022} e \cite{kalakoti2024}:
+\begin{itemize}
+  \item \textbf{Sinais físicos genuínos de botnet:} valores elevados de \texttt{Number} (contagem de pacotes na janela) deslocam fortemente a predição para a classe Ataque (valores SHAP entre $+5$ e $+8$), acompanhados por \texttt{IAT} reduzido, alta \texttt{Rate}, \texttt{syn\_flag\_number} elevado e padrões específicos de comprimento de pacote (\texttt{Tot sum}, \texttt{Max}, \texttt{AVG}, \texttt{Std}).
+  \item \textbf{Dependência de protocolo (\texttt{HTTPS}) como potencial atalho estatístico:} a presença da flag \texttt{HTTPS} atua como o segundo fator mais influente, empurrando a decisão para a classe Benigno. Embora coerente com a coleta de laboratório do CICIoT2023, essa dependência explica por que fluxos benignos intensos não-HTTPS geram falsos positivos (Figura~\ref{fig:shap_fp}) e por que ataques \textit{Web-based} ou \textit{Spoofing} de cadência moderada podem evadir o detector.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{figuras/figura6_shap_waterfall_fp.png}
+\caption{Explicação local SHAP (\textit{waterfall}) auditando um falso positivo do XGBoost no conjunto de teste.}
+\label{fig:shap_fp}
+\end{figure}
+
+\subsection{Viabilidade em Dispositivos de Borda e Limitações}
+
+Utilizando o ranking SHAP, selecionaram-se os top-$20$ atributos (redução de 48,7\% sobre os 39 atributos originais) para treinar um \textbf{XGBoost Podado}. A Tabela~\ref{tab:edge} compara o custo computacional e a eficácia preditiva dos modelos em inferência por micro-lotes (\texttt{batch\_size = 1.024}, comparável ao regime de vazão em \textit{gateways} de borda).
+
+\begin{table}[H]
+\centering
+\caption{Custo computacional e viabilidade dos modelos para implantação em dispositivos de borda (CPU x86\_64, micro-lotes de 1.024 fluxos).}
+\label{tab:edge}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c c@{}}
+\toprule
+\textbf{Modelo / Configuração} & \textbf{Atrib.} & \textbf{Disco (MB)} & \textbf{RAM Pico (MB)} & \textbf{Lat.\ Média ($\mu$s)} & \textbf{Lat.\ P95 ($\mu$s)} & \textbf{Macro-F1} \\
+\midrule
+Random Forest (39 atrib.) & 39 & 19,673 & 3,047 & 93,521 & 95,761 & \textbf{0,9109} \\
+XGBoost (39 atrib.) & 39 & 0,936 & \textbf{0,130} & 5,528 & 15,539 & 0,8992 \\
+\textbf{XGBoost Podado (Top-20 SHAP)} & \textbf{20} & \textbf{0,364} & \textbf{0,130} & \textbf{1,795} & \textbf{4,539} & 0,8910 \\
+\midrule
+Ref.\ -- \cite{almahaqeri2026}$^*$ & 23 & --- & --- & 0,355 & --- & 0,995 (bin.) \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}
+\parbox{\textwidth}{\tiny $^*$Referência medida em hardware e protocolo distintos; tempos de latência expressos em $\mu$s por fluxo.}
+\end{table}
+
+Os ganhos para implantação em borda IoT são expressivos: o XGBoost completo já consome \textbf{21$\times$ menos disco} (0,936~MB vs.\ 19,673~MB), \textbf{23$\times$ menos pico de RAM} (0,130~MB vs.\ 3,047~MB) e é \textbf{17$\times$ mais rápido} (5,528 vs.\ 93,521~$\mu$s/fluxo) do que o Random Forest. Com a poda guiada por SHAP para 20 atributos, o modelo cai para apenas \textbf{364~KB em disco} (\textbf{54$\times$ menor que o RF} e 61\% menor que o XGBoost completo) e reduz a latência média em \textbf{67,5\%}, atingindo \textbf{1,795~$\mu$s/fluxo} (P95 de 4,539~$\mu$s, equivalente a mais de 550 mil fluxos/segundo em CPU convencional) com perda marginal de apenas 0,0082 no Macro-F1 (0,8992 $\to$ 0,8910). Em chamadas unitárias via Python (\texttt{batch = 1}), o \textit{overhead} de interpretador eleva o tempo para $\approx$2,38~ms/fluxo no XGBoost podado (65,71~ms no RF), indicando que a implantação real em roteadores ou placas ARM deve adotar inferência em micro-lotes ou exportação nativa em C/ONNX.
+
+Por fim, cabe explicitar quatro limitações do estudo: (i) embora o CICIoT2023 utilize 105 dispositivos físicos, a presença de 38\% de linhas duplicadas exatas reforça a existência de \textit{design smells} de coleta laboratorial \cite{flood2024}; (ii) o recorte experimental empregou 10 das 63 partições \texttt{MERGED\_CSV} (7,31 milhões de fluxos brutos), preservando integralmente todas as 34 classes; (iii) em redes reais com mais de 99\% de tráfego legítimo, mesmo a FPR de 1,70\% do XGBoost exigirá calibração de limiar ou agregação temporal frente à falácia da taxa base \cite{arp2022}; e (iv) detectores baseados em árvores sem treinamento adversarial permanecem vulneráveis a evasão sobre variáveis de topo como \texttt{Number}, \texttt{IAT} e \texttt{HTTPS} \cite{espindola2026}.
+
+\section{Considerações Finais}
+
+Este artigo avaliou o desempenho preditivo, a generalização para ameaças inéditas, a explicabilidade e a viabilidade em dispositivos de borda de modelos baseados em árvores (Random Forest e XGBoost) na detecção de botnets IoT sobre 7,31 milhões de fluxos reais do CICIoT2023 sob barreira estrita anti-vazamento e deduplicação auditada.
+
+Respondendo diretamente à pergunta de pesquisa, os experimentos demonstraram que: (i) em ataques conhecidos na tarefa binária, ambos os modelos atingem $\text{PR-AUC} = 0{,}9999$, destacando-se o \textbf{XGBoost pela redução de 4$\times$ nos falsos positivos} (1,70\% vs.\ 6,80\%), enquanto em 8 classes a remoção de duplicatas e o desbalanceamento extremo reduzem o Macro-F1 para 0,6789 (RF) e 0,6498 (XGB), preservando contudo $\text{F1} = 0{,}9976$ para a botnet Mirai; (ii) no protocolo LOCO para ataques não vistos, ameaças volumétricas como Mirai mantêm 100\% de \textit{recall}, mas categorias não volumétricas (\texttt{Recon}, \texttt{Spoofing} e \texttt{Web-based}) sofrem quedas de até 60,51~p.p.\ no XGBoost, com o Random Forest demonstrando melhor generalização fora da distribuição; (iii) a explicabilidade via SHAP (\texttt{TreeExplainer}) conferiu transparência operacional ao identificar \texttt{Number}, \texttt{HTTPS}, \texttt{Tot sum}, \texttt{Max} e \texttt{IAT} como principais determinantes e expor riscos de dependência de protocolo; e (iv) a poda guiada por SHAP para 20 atributos viabilizou um detector XGBoost de \textbf{364~KB}, \textbf{0,130~MB} de pico de RAM e \textbf{1,795~$\mu$s/fluxo} com perda inferior a 0,01 no Macro-F1, confirmando plena adequação a \textit{gateways} de borda IoT.
+
+Como trabalhos futuros, destacam-se: (i) estender o protocolo para \textbf{aprendizado federado} entre múltiplos \textit{gateways} IoT preservando a privacidade dos fluxos locais \cite{mothukuri2022,ferrag2022}; (ii) combinar classificadores supervisionados leves com detectores não supervisionados de anomalias para elevar a cobertura de ameaças não volumétricas inéditas; e (iii) avaliar a robustez dos modelos e das explicações SHAP contra ataques adversariais no espaço de fluxo \cite{espindola2026}, bem como executar medições diretas em \textit{hardware} embarcado ARM (Raspberry Pi) via exportação em C/ONNX.
+
+{\small
+\bibliographystyle{sbc}
+\bibliography{referencias}
+}
+
+\end{document}
