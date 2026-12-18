@@ -9,21 +9,22 @@ Projeto de Pesquisa e Desenvolvimento da disciplina **Segurança de Informação
 
 ## Equipe
 
-| Integrante | E-mail institucional | Vínculo | Papel Scrum *(definir na S1)* |
+| Integrante | E-mail institucional | Vínculo | Papel Scrum |
 | :--- | :--- | :--- | :--- |
-| **Matheus Windson Libório Araújo** | `matheus.windson@ufape.edu.br` | Discente — BCC/UFAPE | `[A definir: PO / SM / Dev]` |
-| **Vinicius Freire Pereira** | `vinicius.freire@ufape.edu.br` | Discente — BCC/UFAPE | `[A definir: PO / SM / Dev]` |
-| **Fernando Vinicius dos Santos Almeida** | `fernando.almeida@ufape.edu.br` | Discente — BCC/UFAPE | `[A definir: PO / SM / Dev]` |
+| **Vinicius Freire Pereira** | `vinicius.freire@ufape.edu.br` | Discente — BCC/UFAPE | **Product Owner (PO)** |
+| **Fernando Vinicius dos Santos Almeida** | `fernando.almeida@ufape.edu.br` | Discente — BCC/UFAPE | **Scrum Master (SM)** |
+| **Matheus Windson Libório Araújo** | `matheus.windson@ufape.edu.br` | Discente — BCC/UFAPE | **Time de Desenvolvimento (Dev)** |
 
 ---
 
 ## Repositório e Documentação Principal (Entrega Online)
 
 * **Repositório Oficial (GitHub):** <https://github.com/iMathyz/projeto-seguranca>
+* **Artigo Científico — Rascunho 1.0 (Formato SBC, PDF compilado — 15 págs.):** [Visualizar `article/artigo_rascunho_v1.0.pdf`](https://github.com/iMathyz/projeto-seguranca/blob/draft/artigo-v1.0/article/artigo_rascunho_v1.0.pdf)
+* **Código-Fonte LaTeX SBC (pronto para Overleaf):** [`article/sbc/`](https://github.com/iMathyz/projeto-seguranca/tree/draft/artigo-v1.0/article/sbc)
+* **Pull Request da Sprint 8 (Revisão do PO):** [PR #23 (`draft/artigo-v1.0` → `main`)](https://github.com/iMathyz/projeto-seguranca/pull/23)
 * **Issues e Milestones (S1–S8):** <https://github.com/iMathyz/projeto-seguranca/issues>
-
-* **Artigo Científico (Aba 1):** [Abrir no Google Docs](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.0)
-* **Plano de Ação – Sprints 1 a 8 (Aba 2):** [Abrir no Google Docs](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.vlrdorxqhaw4)
+* **Plano de Ação – Sprints 1 a 8 (Google Docs):** [Abrir Aba 2](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.vlrdorxqhaw4) · [Rascunho histórico ABNT (Aba 1)](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.0)
 
 ---
 
@@ -63,7 +64,10 @@ projeto-seguranca/
 │   ├── fichamentos/                   # Fichamentos dos 5 artigos-base do Tema 8 (S2)
 │   └── sprint_reviews/                # Roteiros cronometrados (≤ 5 min) para S1–S8
 ├── results/                           # Métricas (JSON/CSV) e figuras reais (PNG 300 DPI)
-├── article/                           # Espelho versionado do artigo e fluxo de Pull Request (S3–S8)
+├── article/                           # Artigo oficial em Formato SBC (LaTeX + PDF) e Markdown (S3–S8)
+│   ├── sbc/                           # Fonte LaTeX SBC (artigo_sbc.tex, estilos, .bib, figuras 300 DPI)
+│   ├── artigo_rascunho_v1.0.pdf       # PDF compilado do Rascunho 1.0 (em PR #23 / draft/artigo-v1.0)
+│   └── rascunho_artigo_v0.md          # Espelho Markdown atualizado ao longo das Sprints 3–7
 ├── scripts/                           # Automação de criação de labels, milestones e Issues via gh CLI
 └── .github/                           # Templates de Issue e Pull Request (Checklist Apêndice B)
 ```
@@ -83,7 +87,7 @@ projeto-seguranca/
 | **S5** | 26/11 e 27/11/2026 | Implementação (Parte I) | 1ª versão funcional da PoC (`01_prepare_data.py` executado + EDA em `results/`). |
 | **S6** | 03/12 e 04/12/2026 | Implementação (Parte II) | Treino e métricas iniciais (`02_train_models.py`, `03_evaluate.py` + esboço de Resultados). |
 | **S7** | 10/12 e 11/12/2026 | Análise e Discussão | LOCO, SHAP, análise de borda (`04_explain_edge.py`), dados/gráficos em `results/` + Seção 4 completa. |
-| **S8** | 17/12 e **18/12/2026** | Artigo Rascunho 1.0 | Rascunho completo em `article/` + **Pull Request** `draft/artigo-v1.0` revisado pelo PO. |
+| **S8** | 17/12 e **18/12/2026** | Artigo Rascunho 1.0 | Artigo completo em **Formato SBC (LaTeX + PDF)** + **Pull Request `#23`** (`draft/artigo-v1.0`) para o PO. |
 
 *\*Nota: 20/11/2026 é feriado nacional (Dia da Consciência Negra); entrega da S4 antecipada para Qui 19/11 ou submetida online.*
 
@@ -107,7 +111,7 @@ source .venv/bin/activate
 1. Acesse o portal oficial do Canadian Institute for Cybersecurity (UNB):  
    <https://www.unb.ca/cic/datasets/iotdataset-2023.html>
 2. Coloque os arquivos `.csv` baixados em `data/raw/` (esta pasta está no `.gitignore` e **nunca** deve ser enviada ao GitHub).
-3. Caso o hardware tenha memória limitada (8–16 GB RAM ou Google Colab gratuito), você pode executar com um subconjunto contíguo documentado de partições CSV usando `--max-files 25`.
+3. O experimento oficial reportado no artigo utilizou o bloco contíguo de **10 partições oficiais `MERGED_CSV`** (`Merged01.csv`–`Merged10.csv`, 7.307.342 fluxos brutos / 4.533.364 fluxos únicos após deduplicação, 39 atributos + `Label`, todas as 34 classes preservadas), passando `--max-files 10` (7 treino, 2 validação, 1 teste).
 
 ### 3. Executar o pipeline (Passos 1 a 8 do Tema 8)
 ```bash
