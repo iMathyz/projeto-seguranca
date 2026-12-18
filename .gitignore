@@ -49,3 +49,13 @@ desktop.ini
 .vscode/
 .idea/
 *.log
+
+# Arquivos auxiliares de compilação LaTeX (SBC)
+*.aux
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.out
+*.toc
+*.synctex.gz
