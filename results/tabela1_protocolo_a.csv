@@ -1,0 +1,5 @@
+Tarefa / Modelo,Acurácia (%),Precisão (%),Recall (%),Macro-F1,ROC-AUC,PR-AUC,FPR (%)
+Binária – Random Forest,98.773,99.775,98.956,0.9109,0.997,0.9999,6.804
+Binária – XGBoost,98.5,99.943,98.507,0.8992,0.9974,0.9999,1.704
+8 Classes – Random Forest,76.124,67.385,71.045,0.6789,0.9755,0.7347,18.919
+8 Classes – XGBoost,75.323,64.523,74.666,0.6498,0.9766,0.7473,19.466

@@ -1,0 +1,28 @@
+{
+  "seed": 42,
+  "hardware": {
+    "os": "Linux-6.6.87.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.12.3",
+    "cpu_count": 16,
+    "ram_total_gb": 15.48
+  },
+  "train_rows_used": 442412,
+  "use_smote": false,
+  "n_features": 39,
+  "models": {
+    "rf_binary": {
+      "train_seconds": 16.851
+    },
+    "rf_multiclass": {
+      "train_seconds": 25.697
+    },
+    "xgb_binary": {
+      "train_seconds": 22.749,
+      "scale_pos_weight": 0.0599
+    },
+    "xgb_multiclass": {
+      "train_seconds": 132.293
+    }
+  }
+}

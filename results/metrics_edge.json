@@ -1,0 +1,61 @@
+{
+  "hardware": {
+    "os": "Linux-6.6.87.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.12.3",
+    "cpu_count": 16,
+    "ram_total_gb": 15.48
+  },
+  "top_k": 20,
+  "top_features": [
+    "Number",
+    "HTTPS",
+    "Tot sum",
+    "Max",
+    "IAT",
+    "AVG",
+    "Rate",
+    "Std",
+    "Header_Length",
+    "ack_flag_number",
+    "syn_flag_number",
+    "Min",
+    "Time_To_Live",
+    "syn_count",
+    "psh_flag_number",
+    "DNS",
+    "HTTP",
+    "rst_flag_number",
+    "fin_flag_number",
+    "UDP"
+  ],
+  "models": {
+    "rf_full": {
+      "disk_mb": 19.673,
+      "ram_peak_mb": 3.047,
+      "batch_size": 1024,
+      "latency_mean_us": 93.521,
+      "latency_p95_us": 95.761,
+      "latency_single_mean_us": 65712.633,
+      "macro_f1": 0.9109
+    },
+    "xgb_full": {
+      "disk_mb": 0.936,
+      "ram_peak_mb": 0.13,
+      "batch_size": 1024,
+      "latency_mean_us": 5.528,
+      "latency_p95_us": 15.539,
+      "latency_single_mean_us": 2131.748,
+      "macro_f1": 0.8992
+    },
+    "xgb_pruned_topk": {
+      "disk_mb": 0.364,
+      "ram_peak_mb": 0.13,
+      "batch_size": 1024,
+      "latency_mean_us": 1.795,
+      "latency_p95_us": 4.539,
+      "latency_single_mean_us": 2375.761,
+      "macro_f1": 0.891
+    }
+  }
+}

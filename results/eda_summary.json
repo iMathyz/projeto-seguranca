@@ -1,0 +1,108 @@
+{
+  "seed": 42,
+  "demo_synthetic": false,
+  "n_features": 39,
+  "feature_columns": [
+    "Header_Length",
+    "Protocol Type",
+    "Time_To_Live",
+    "Rate",
+    "fin_flag_number",
+    "syn_flag_number",
+    "rst_flag_number",
+    "psh_flag_number",
+    "ack_flag_number",
+    "ece_flag_number",
+    "cwr_flag_number",
+    "ack_count",
+    "syn_count",
+    "fin_count",
+    "rst_count",
+    "HTTP",
+    "HTTPS",
+    "DNS",
+    "Telnet",
+    "SMTP",
+    "SSH",
+    "IRC",
+    "TCP",
+    "UDP",
+    "DHCP",
+    "ARP",
+    "ICMP",
+    "IGMP",
+    "IPv",
+    "LLC",
+    "Tot sum",
+    "Min",
+    "Max",
+    "AVG",
+    "Std",
+    "Tot size",
+    "IAT",
+    "Number",
+    "Variance"
+  ],
+  "label_column": "Label",
+  "splits": {
+    "train": {
+      "files_read": 7,
+      "rows_raw": 5000050,
+      "rows_dropped_nan_inf": 110,
+      "rows_dropped_duplicates": 2090773,
+      "rows_final": 2909167,
+      "saved_file": "data/processed/train.parquet",
+      "binary_attack_pct": 95.987
+    },
+    "val": {
+      "files_read": 2,
+      "rows_raw": 1391102,
+      "rows_dropped_nan_inf": 31,
+      "rows_dropped_duplicates": 434617,
+      "rows_final": 956454,
+      "saved_file": "data/processed/val.parquet",
+      "binary_attack_pct": 96.618
+    },
+    "test": {
+      "files_read": 1,
+      "rows_raw": 916190,
+      "rows_dropped_nan_inf": 15,
+      "rows_dropped_duplicates": 248432,
+      "rows_final": 667743,
+      "saved_file": "data/processed/test.parquet",
+      "binary_attack_pct": 96.828
+    }
+  },
+  "class_distribution": {
+    "train": {
+      "Benign": 116732,
+      "DDoS": 1816760,
+      "DoS": 572791,
+      "Mirai": 276445,
+      "Recon": 72914,
+      "Spoofing": 49464,
+      "Web-based": 2666,
+      "Brute Force": 1395
+    },
+    "val": {
+      "Benign": 32350,
+      "DDoS": 625271,
+      "DoS": 185981,
+      "Mirai": 77660,
+      "Recon": 20298,
+      "Spoofing": 13756,
+      "Web-based": 708,
+      "Brute Force": 430
+    },
+    "test": {
+      "Benign": 21180,
+      "DDoS": 443537,
+      "DoS": 128104,
+      "Mirai": 51325,
+      "Recon": 13531,
+      "Spoofing": 9279,
+      "Web-based": 531,
+      "Brute Force": 256
+    }
+  }
+}

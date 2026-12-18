@@ -1,0 +1,9 @@
+Categoria Retida no Treino,Modelo,Recall Conhecido (%),Recall Não Visto (%),ΔRecall (p.p.),F1 Não Visto,PR-AUC Não Visto
+Mirai,Random Forest,100.0,100.0,0.0,0.9833,1.0
+Mirai,XGBoost,100.0,100.0,0.0,0.9957,1.0
+Recon,Random Forest,61.36,35.5,-25.86,0.5069,0.776
+Recon,XGBoost,44.84,19.55,-25.28,0.3241,0.7901
+Spoofing,Random Forest,87.22,52.24,-34.98,0.6102,0.706
+Spoofing,XGBoost,81.96,21.45,-60.51,0.3406,0.7186
+Web-based,Random Forest,60.83,60.83,0.0,0.2636,0.2061
+Web-based,XGBoost,34.27,25.42,-8.85,0.2586,0.2004

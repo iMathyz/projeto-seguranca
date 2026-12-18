@@ -1,0 +1,4 @@
+Modelo / Configuração,Nº Atributos,Tamanho Disco (MB),RAM Pico (MB),Latência Média (µs/fluxo),Latência P95 (µs/fluxo),Macro-F1
+Random Forest (39 atributos),39,19.673,3.047,93.521,95.761,0.9109
+XGBoost (39 atributos),39,0.936,0.13,5.528,15.539,0.8992
+XGBoost Podado (Top-20 SHAP),20,0.364,0.13,1.795,4.539,0.891

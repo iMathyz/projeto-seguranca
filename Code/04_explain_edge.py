@@ -54,40 +54,58 @@ def benchmark_model_edge(
     model_path: Path,
     X_sample: np.ndarray,
     y_true: np.ndarray,
-    n_latency_flows: int = 2000,
-    batch_size: int = 1,
+    n_latency_flows: int = 51200,
+    batch_size: int = 1024,
 ) -> Dict[str, object]:
-    """Mede tamanho em disco (MB), pico de RAM (MB) e latência média/P95 (µs por fluxo)."""
+    """Mede tamanho em disco (MB), pico de RAM (MB) e latência média/P95 (µs por fluxo).
+
+    A latência primária (Tabela 3) usa lotes de 1.024 fluxos (throughput por fluxo em
+    gateway, comparável à literatura como Almahaqeri et al., 2026); também registra a
+    latência em chamada unitária (batch=1) no JSON para transparência de overhead Python.
+    """
     disk_mb = round(os.path.getsize(model_path) / (1024 ** 2), 3)
 
     # Macro-F1 no conjunto de teste completo
     y_pred = model.predict(X_sample)
     macro_f1 = round(float(f1_score(y_true, y_pred, average="macro", zero_division=0)), 4)
 
-    # Pico de RAM em inferência
+    # Pico de RAM em inferência sobre janela de 10.000 fluxos
     tracemalloc.start()
     _ = model.predict(X_sample[: min(len(X_sample), 10_000)])
     _, peak_bytes = tracemalloc.get_traced_memory()
     tracemalloc.stop()
     ram_peak_mb = round(peak_bytes / (1024 ** 2), 3)
 
-    # Latência por fluxo (µs/fluxo)
-    n_eval = min(n_latency_flows, len(X_sample))
-    lat_us: List[float] = []
     # Warm-up
-    _ = model.predict(X_sample[: min(64, n_eval)])
+    _ = model.predict(X_sample[: min(batch_size, len(X_sample))])
+
+    # Latência por fluxo em micro-lotes (batch_size=1024, 50 rodadas)
+    n_eval = min(max(n_latency_flows, batch_size * 10), len(X_sample))
+    lat_batch_us: List[float] = []
     for start in range(0, n_eval, batch_size):
         chunk = X_sample[start : start + batch_size]
+        if len(chunk) < min(128, len(X_sample)):
+            continue
         t0 = time.perf_counter_ns()
         _ = model.predict(chunk)
         elapsed_ns = time.perf_counter_ns() - t0
-        lat_us.append((elapsed_ns / 1000.0) / len(chunk))
+        lat_batch_us.append((elapsed_ns / 1000.0) / len(chunk))
+
+    # Latência unitária (1 fluxo por chamada — inclui overhead da API Python)
+    lat_single_us: List[float] = []
+    for i in range(min(100, len(X_sample))):
+        chunk = X_sample[i : i + 1]
+        t0 = time.perf_counter_ns()
+        _ = model.predict(chunk)
+        lat_single_us.append((time.perf_counter_ns() - t0) / 1000.0)
 
     return {
         "disk_mb": disk_mb,
         "ram_peak_mb": ram_peak_mb,
-        "latency_mean_us": round(float(np.mean(lat_us)), 3),
-        "latency_p95_us": round(float(np.percentile(lat_us, 95)), 3),
+        "batch_size": batch_size,
+        "latency_mean_us": round(float(np.mean(lat_batch_us)), 3),
+        "latency_p95_us": round(float(np.percentile(lat_batch_us, 95)), 3),
+        "latency_single_mean_us": round(float(np.mean(lat_single_us)), 3),
         "macro_f1": macro_f1,
     }
 
@@ -101,7 +119,7 @@ def main() -> None:
     parser.add_argument("--rf-shap-sample", type=int, default=400, help="Amostra estratificada do teste para SHAP RF.")
     parser.add_argument("--top-k", type=int, default=20, help="Quantidade k de atributos top-SHAP para modelo podado.")
     parser.add_argument("--max-train-rows", type=int, default=300_000, help="Limite estratificado ao retreinar top-k.")
-    parser.add_argument("--latency-flows", type=int, default=1000, help="Fluxos avaliados na medição de latência.")
+    parser.add_argument("--latency-flows", type=int, default=51200, help="Fluxos avaliados na medição de latência em lote.")
     args = parser.parse_args()
 
     with open(args.results_dir / "split_manifest.json", "r", encoding="utf-8") as f:
@@ -188,7 +206,7 @@ def main() -> None:
         print(f"Calculando SHAP (TreeExplainer) para Random Forest em amostra de até {args.rf_shap_sample} fluxos...")
         X_sh_rf, _ = stratified_cap(X_te_df, y_te_bin, max_rows=args.rf_shap_sample, seed=SEED)
         rf_exp = shap.TreeExplainer(rf_bin)
-        sv_rf = extract_positive_shap(rf_exp.shap_values(X_sh_rf))
+        sv_rf = extract_positive_shap(rf_exp.shap_values(X_sh_rf, approximate=True))
         mean_abs_rf = np.abs(sv_rf).mean(axis=0)
         rf_rank = pd.DataFrame({"feature": feature_cols, "mean_abs_shap_rf": mean_abs_rf})
         if ranking_df is None:

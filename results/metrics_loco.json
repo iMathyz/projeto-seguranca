@@ -1,0 +1,77 @@
+{
+  "protocol": "LOCO",
+  "results": [
+    {
+      "Categoria Retida no Treino": "Mirai",
+      "Modelo": "Random Forest",
+      "Recall Conhecido (%)": 100.0,
+      "Recall Não Visto (%)": 100.0,
+      "ΔRecall (p.p.)": 0.0,
+      "F1 Não Visto": 0.9833,
+      "PR-AUC Não Visto": 1.0
+    },
+    {
+      "Categoria Retida no Treino": "Mirai",
+      "Modelo": "XGBoost",
+      "Recall Conhecido (%)": 100.0,
+      "Recall Não Visto (%)": 100.0,
+      "ΔRecall (p.p.)": 0.0,
+      "F1 Não Visto": 0.9957,
+      "PR-AUC Não Visto": 1.0
+    },
+    {
+      "Categoria Retida no Treino": "Recon",
+      "Modelo": "Random Forest",
+      "Recall Conhecido (%)": 61.36,
+      "Recall Não Visto (%)": 35.5,
+      "ΔRecall (p.p.)": -25.86,
+      "F1 Não Visto": 0.5069,
+      "PR-AUC Não Visto": 0.776
+    },
+    {
+      "Categoria Retida no Treino": "Recon",
+      "Modelo": "XGBoost",
+      "Recall Conhecido (%)": 44.84,
+      "Recall Não Visto (%)": 19.55,
+      "ΔRecall (p.p.)": -25.28,
+      "F1 Não Visto": 0.3241,
+      "PR-AUC Não Visto": 0.7901
+    },
+    {
+      "Categoria Retida no Treino": "Spoofing",
+      "Modelo": "Random Forest",
+      "Recall Conhecido (%)": 87.22,
+      "Recall Não Visto (%)": 52.24,
+      "ΔRecall (p.p.)": -34.98,
+      "F1 Não Visto": 0.6102,
+      "PR-AUC Não Visto": 0.706
+    },
+    {
+      "Categoria Retida no Treino": "Spoofing",
+      "Modelo": "XGBoost",
+      "Recall Conhecido (%)": 81.96,
+      "Recall Não Visto (%)": 21.45,
+      "ΔRecall (p.p.)": -60.51,
+      "F1 Não Visto": 0.3406,
+      "PR-AUC Não Visto": 0.7186
+    },
+    {
+      "Categoria Retida no Treino": "Web-based",
+      "Modelo": "Random Forest",
+      "Recall Conhecido (%)": 60.83,
+      "Recall Não Visto (%)": 60.83,
+      "ΔRecall (p.p.)": 0.0,
+      "F1 Não Visto": 0.2636,
+      "PR-AUC Não Visto": 0.2061
+    },
+    {
+      "Categoria Retida no Treino": "Web-based",
+      "Modelo": "XGBoost",
+      "Recall Conhecido (%)": 34.27,
+      "Recall Não Visto (%)": 25.42,
+      "ΔRecall (p.p.)": -8.85,
+      "F1 Não Visto": 0.2586,
+      "PR-AUC Não Visto": 0.2004
+    }
+  ]
+}

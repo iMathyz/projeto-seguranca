@@ -1,0 +1,64 @@
+{
+  "protocol": "Protocolo A — Split contíguo por arquivo/partição (barreira anti-vazamento)",
+  "seed": 42,
+  "demo_synthetic": false,
+  "feature_columns": [
+    "Header_Length",
+    "Protocol Type",
+    "Time_To_Live",
+    "Rate",
+    "fin_flag_number",
+    "syn_flag_number",
+    "rst_flag_number",
+    "psh_flag_number",
+    "ack_flag_number",
+    "ece_flag_number",
+    "cwr_flag_number",
+    "ack_count",
+    "syn_count",
+    "fin_count",
+    "rst_count",
+    "HTTP",
+    "HTTPS",
+    "DNS",
+    "Telnet",
+    "SMTP",
+    "SSH",
+    "IRC",
+    "TCP",
+    "UDP",
+    "DHCP",
+    "ARP",
+    "ICMP",
+    "IGMP",
+    "IPv",
+    "LLC",
+    "Tot sum",
+    "Min",
+    "Max",
+    "AVG",
+    "Std",
+    "Tot size",
+    "IAT",
+    "Number",
+    "Variance"
+  ],
+  "files": {
+    "train": [
+      "Merged01.csv",
+      "Merged02.csv",
+      "Merged03.csv",
+      "Merged04.csv",
+      "Merged05.csv",
+      "Merged06.csv",
+      "Merged07.csv"
+    ],
+    "val": [
+      "Merged08.csv",
+      "Merged09.csv"
+    ],
+    "test": [
+      "Merged10.csv"
+    ]
+  }
+}
