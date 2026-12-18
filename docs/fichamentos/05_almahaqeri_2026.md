@@ -2,21 +2,31 @@
 
 * **Referência (ABNT):** ALMAHAQERI, S. A. *et al.* An optimized gradient boosting framework for IoT intrusion detection: a comprehensive evaluation on the CICIoT2023 dataset. **Scientific Reports**, v. 16, 16909, 2026.
 * **DOI verificado (Open Access):** <https://doi.org/10.1038/s41598-026-47399-5>
-* **Responsável:** `[Definir na Sprint 2]`
-* **Data da leitura:** `[dd/mm/2026]`
-* **Status:** `[ ] Lido e revisado`
+* **Revisão coletiva:** Matheus Windson Libório Araújo, Vinicius Freire Pereira, Fernando Vinicius dos Santos Almeida
+* **Data:** 18/12/2026
+* **Issue relacionada:** `#9`
+* **Status:** `[x] Concluído e revisado`
 
 ---
 
 ## 1. Problema e Objetivo
-`[A preencher após leitura do PDF — principal baseline comparativo das nossas Tabelas 1 e 3 no CICIoT2023.]`
+Desenvolver um arcabouço otimizado baseado em *gradient boosting* para detecção de intrusão em IoT focado no **CICIoT2023**, buscando equilibrar altíssima acurácia preditiva com leveza computacional adequada a *gateways* de borda. Constitui o **principal estudo de referência (baseline)** para as Tabelas 1 e 3 do nosso artigo.
 
 ## 2. Pré-processamento, Seleção de Atributos e Modelos
-* **Seleção de atributos:** redução de 46 para 23 features por ganho de informação (`[detalhar lista das 23 features após leitura]`).
-* **Modelos avaliados:** XGBoost / Gradient Boosting (`[detalhar hiperparâmetros e hardware usado no benchmark]`).
+* **Desbalanceamento:** emprega **subamostragem estratificada (*stratified undersampling*)** para conter o desequilíbrio extremo do CICIoT2023 sem descartar representatividade das classes.
+* **Redução de dimensionalidade:** utiliza seleção de atributos baseada em **ganho de informação (*gain-based feature selection*)**, reduzindo o espaço original de **46 atributos para 23 atributos** (redução de 50%).
+* **Estudo de ablação da poda (46 → 23 atributos):**
+  * Redução de **30% a 51%** na latência de inferência;
+  * Redução de **33% a 40%** no tempo de treinamento;
+  * Variação de acurácia limitada a **±0,014 pontos percentuais**.
 
-## 3. Resultados de Referência (já incluídos como baseline nas Tabelas 1 e 3)
-* Acurácia binária: `99,61%` | Macro-F1 binário: `0,995` | Latência: `0,355 µs/amostra` (`[conferir também resultados multiclasse 8 e 34 classes após leitura]`).
+## 3. Resultados de Referência no CICIoT2023
+Os autores avaliam as três granularidades do CICIoT2023 (binária, 8 famílias e 34 classes individuais):
+* **Classificação Binária (XGBoost, 23 atributos):** acurácia de **99,61%**, **Macro-F1 de 0,995** e latência média de inferência de **0,355 µs/amostra**;
+* **Classificação em 8 Classes (XGBoost):** elevada acurácia global (~99,59%) com Macro-F1 na faixa de ~0,89, evidenciando ganho expressivo sobre o baseline original de Neto *et al.* (2023);
+* **Classificação em 34 Classes:** mantém forte capacidade discriminativa mesmo sob o subconjunto reduzido de 23 variáveis.
 
 ## 4. Limitações e Lacuna para o Nosso Projeto
-* `[A preencher após leitura — ex.: não aplica SHAP local/global para auditar erros nem testa generalização LOCO para categorias retidas]`
+* Embora use importância global por ganho para seleção de atributos, **não aplica SHAP local (*waterfall*) nem *beeswarm*** para auditar erros específicos (falsos positivos e falsos negativos) ou detectar correlações espúrias;
+* **Não executa protocolo Leave-One-Category-Out (LOCO)** para quantificar a degradação diante de categorias de ataque completamente ausentes do treinamento;
+* **Uso no nosso artigo:** benchmark numérico direto nas **Tabelas 1 e 3** e discussão da Seção 4.4 sobre o compromisso entre número de atributos, latência em borda e transparência decisória.
