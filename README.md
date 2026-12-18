@@ -17,7 +17,10 @@ Projeto de Pesquisa e Desenvolvimento da disciplina **Segurança de Informação
 
 ---
 
-## Documentação Principal (Google Docs)
+## Repositório e Documentação Principal (Entrega Online)
+
+* **Repositório Oficial (GitHub):** <https://github.com/iMathyz/projeto-seguranca>
+* **Issues e Milestones (S1–S8):** <https://github.com/iMathyz/projeto-seguranca/issues>
 
 * **Artigo Científico (Aba 1):** [Abrir no Google Docs](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.0)
 * **Plano de Ação – Sprints 1 a 8 (Aba 2):** [Abrir no Google Docs](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.vlrdorxqhaw4)
@@ -132,7 +135,7 @@ python Code/run_all.py --raw-dir data/raw --max-files 25 --top-k 20
 * **Board (GitHub Projects):** `Backlog` → `Em Andamento` → `Em Revisão` → `Concluído`.
 * **Branches:** `docs/<assunto>`, `feat/<assunto>`, `exp/<assunto>`, `draft/artigo-v1.0`.
 * **Commits semânticos vinculados a Issues:** `feat: implementa split LOCO sem vazamento (Closes #16)`.
-* **Sprint Review:** máximo estrito de **5 minutos** (meta de ensaio: 4 min 30 s).
+* **Sprint Review (entrega online):** máximo estrito de **5 minutos** (meta de ensaio: 4 min 30 s, com compartilhamento de tela do GitHub/gráficos ou vídeo curto).
 
 ---
 
