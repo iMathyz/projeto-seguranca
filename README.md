@@ -20,8 +20,8 @@ Projeto de Pesquisa e Desenvolvimento da disciplina **Segurança de Informação
 ## Repositório e Documentação Principal (Entrega Online)
 
 * **Repositório Oficial (GitHub):** <https://github.com/iMathyz/projeto-seguranca>
-* **Artigo Científico — Rascunho 1.0 (Formato SBC, PDF compilado — 15 págs.):** [Visualizar `article/artigo_rascunho_v1.0.pdf`](https://github.com/iMathyz/projeto-seguranca/blob/draft/artigo-v1.0/article/artigo_rascunho_v1.0.pdf)
-* **Código-Fonte LaTeX SBC (pronto para Overleaf):** [`article/sbc/`](https://github.com/iMathyz/projeto-seguranca/tree/draft/artigo-v1.0/article/sbc)
+* **Artigo Científico — Rascunho 1.0 (Formato SBC, PDF compilado — 15 págs.):** [Visualizar `article/artigo_rascunho_v1.0.pdf`](article/artigo_rascunho_v1.0.pdf)
+* **Código-Fonte LaTeX SBC (pronto para Overleaf):** [`article/sbc/`](article/sbc/)
 * **Pull Request da Sprint 8 (Revisão do PO):** [PR #23 (`draft/artigo-v1.0` → `main`)](https://github.com/iMathyz/projeto-seguranca/pull/23)
 * **Issues e Milestones (S1–S8):** <https://github.com/iMathyz/projeto-seguranca/issues>
 * **Plano de Ação – Sprints 1 a 8 (Google Docs):** [Abrir Aba 2](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.vlrdorxqhaw4) · [Rascunho histórico ABNT (Aba 1)](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.0)
