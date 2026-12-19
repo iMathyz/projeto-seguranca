@@ -5,9 +5,9 @@ Esta pasta mantém o histórico versionado em Git do artigo científico no **for
 ## Entregável Principal — Formato SBC (Sprint 8 / PR #23)
 
 * **PDF Compilado (Rascunho 1.0 — 15 páginas, padrão SBC):**  
-  `article/artigo_rascunho_v1.0.pdf` ([Visualizar na branch `draft/artigo-v1.0`](https://github.com/iMathyz/projeto-seguranca/blob/draft/artigo-v1.0/article/artigo_rascunho_v1.0.pdf))
+  `article/artigo_rascunho_v1.0.pdf` ([Visualizar PDF SBC compilado](artigo_rascunho_v1.0.pdf))
 * **Código-Fonte LaTeX SBC (`article/sbc/`):**  
-  [`artigo_sbc.tex`](https://github.com/iMathyz/projeto-seguranca/blob/draft/artigo-v1.0/article/sbc/artigo_sbc.tex), `sbc-template.sty`, `sbc.bst`, `caption2.sty`, `referencias.bib` (24 referências verificadas com DOIs) e `figuras/` (6 figuras reais em 300 DPI).
+  [`artigo_sbc.tex`](sbc/artigo_sbc.tex), `sbc-template.sty`, `sbc.bst`, `caption2.sty`, `referencias.bib` (24 referências verificadas com DOIs) e `figuras/` (6 figuras reais em 300 DPI).
 * **Pull Request para Revisão do Product Owner (Vinicius Freire):**  
   <https://github.com/iMathyz/projeto-seguranca/pull/23>
 
