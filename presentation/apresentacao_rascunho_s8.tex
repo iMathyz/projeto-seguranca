@@ -1,0 +1,717 @@
+\documentclass[aspectratio=169,9pt]{beamer}
+
+% Encoding, language and clean sans-serif typography
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[default]{lato}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+% ---- Color Palette (UFAPE Deep Navy + BCC Emerald Teal + UFAPE Burgundy Accent) ----
+\definecolor{NavyDark}{HTML}{0F172A}
+\definecolor{NavyMid}{HTML}{1E3A5F}
+\definecolor{TealBCC}{HTML}{0D9488}
+\definecolor{TealLight}{HTML}{CCFBF1}
+\definecolor{TealSoft}{HTML}{F0FDFA}
+\definecolor{BurgundyUFAPE}{HTML}{8B2635}
+\definecolor{AmberWarm}{HTML}{B45309}
+\definecolor{RoseSoft}{HTML}{FFF1F2}
+\definecolor{SlateBg}{HTML}{F8FAFC}
+\definecolor{SlateRow}{HTML}{F1F5F9}
+\definecolor{SlateBorder}{HTML}{CBD5E1}
+\definecolor{SlateMuted}{HTML}{64748B}
+
+% ---- Beamer Base Theme Customization ----
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=SlateBg}
+\setbeamercolor{normal text}{fg=NavyDark}
+\setbeamercolor{frametitle}{fg=NavyDark}
+\setbeamercolor{itemize item}{fg=TealBCC}
+\setbeamercolor{itemize subitem}{fg=NavyMid}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tiny$\blacksquare$}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.1ex}{\scriptsize$\blacktriangleright$}}
+
+% Generous balanced horizontal margins (paperwidth = 16cm -> usable textwidth = 14.8cm)
+\setbeamersize{text margin left=0.6cm, text margin right=0.6cm}
+
+% Section Tag Pill helper
+\newcommand{\slidetag}[1]{\def\currentslidetag{#1}}
+\slidetag{}
+
+% Clean, zero-overflow Frametitle
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,sep=0pt]{background canvas}%
+    \hspace{0.6cm}%
+    \begin{minipage}[b]{14.8cm}%
+      \vspace{0.20cm}%
+      {\large\bfseries\color{NavyDark}\insertframetitle}%
+      \hfill%
+      \ifx\currentslidetag\empty\else%
+        \tikz[baseline=(char.base)]{\node[fill=TealLight, text=TealBCC, font=\tiny\bfseries, rounded corners=2.5pt, inner xsep=5pt, inner ysep=2pt] (char) {\currentslidetag};}%
+      \fi%
+      \par\vspace{2.5pt}%
+      \noindent{\color{TealBCC}\rule{2.1cm}{1.8pt}}{\color{SlateBorder}\rule{12.7cm}{0.5pt}}%
+      \vspace{0.05cm}%
+    \end{minipage}%
+  \end{beamercolorbox}%
+}
+
+% Razor-sharp TikZ overlay Footer (always perfectly positioned above bottom edge!)
+\setbeamertemplate{footline}{%
+  \ifnum\insertframenumber>1%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[SlateBorder, line width=0.45pt]
+      ([xshift=0.6cm, yshift=0.48cm]current page.south west) --
+      ([xshift=-0.6cm, yshift=0.48cm]current page.south east);
+    \node[anchor=west, font=\tiny, text=SlateMuted, inner sep=0pt]
+      at ([xshift=0.6cm, yshift=0.25cm]current page.south west)
+      {UFAPE $\cdot$ BCC $\cdot$ Segurança de Informação 2026.2};
+    \node[anchor=center, font=\tiny, text=SlateMuted, inner sep=0pt]
+      at ([yshift=0.25cm]current page.south)
+      {Detecção Explicável de Botnets IoT (CICIoT2023) — Rascunho 1.0 (S1–S8)};
+    \node[anchor=east, font=\tiny\bfseries, text=NavyMid, inner sep=0pt]
+      at ([xshift=-0.6cm, yshift=0.25cm]current page.south east)
+      {\insertframenumber\ / \inserttotalframenumber};
+  \end{tikzpicture}%
+  \vspace{0.54cm}%
+  \fi%
+}
+
+% ---- Reusable Compact Modern Card Environments ----
+\newtcolorbox{cleanCard}[1][]{
+  colback=white,
+  colframe=SlateBorder,
+  boxrule=0.55pt,
+  arc=3.5pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  toptitle=3pt, bottomtitle=3pt,
+  fonttitle=\footnotesize\bfseries,
+  coltitle=NavyDark,
+  colbacktitle=SlateRow,
+  before upper=\raggedright,
+  #1
+}
+
+\newtcolorbox{accentCard}[2][TealBCC]{
+  colback=white,
+  colframe=SlateBorder,
+  borderline west={2.8pt}{0pt}{#1},
+  boxrule=0.45pt,
+  arc=3pt,
+  left=7pt, right=6pt, top=3.2pt, bottom=3.2pt,
+  before upper=\raggedright,
+  #2
+}
+
+\newtcolorbox{kpiCard}[2][TealBCC]{
+  colback=white,
+  colframe=SlateBorder,
+  borderline north={2.6pt}{0pt}{#1},
+  boxrule=0.45pt,
+  arc=3.5pt,
+  left=4pt, right=4pt, top=4.5pt, bottom=4.5pt,
+  halign=center,
+  #2
+}
+
+\newtcolorbox{bannerBox}[1][NavyDark]{
+  colback=#1,
+  colframe=#1,
+  coltext=white,
+  arc=3.5pt,
+  left=8pt, right=8pt, top=4pt, bottom=4pt,
+  boxrule=0pt,
+  before upper=\raggedright
+}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1 — CAPA INSTITUCIONAL UFAPE / BCC
+% ==============================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[NavyDark] (current page.north west) rectangle (current page.south east);
+  \fill[NavyMid, opacity=0.45]
+    ([xshift=-4.5cm, yshift=-1.85cm]current page.north east) --
+    ([yshift=-1.85cm]current page.north east) --
+    (current page.south east) --
+    ([xshift=-6.6cm]current page.south east) -- cycle;
+  \fill[white] (current page.north west) rectangle ([yshift=-1.85cm]current page.north east);
+  \fill[TealBCC] ([yshift=-1.85cm]current page.north west) rectangle ([yshift=-1.98cm]current page.north east);
+  \fill[BurgundyUFAPE] (current page.south west) rectangle ([yshift=0.14cm]current page.south east);
+
+  \node[anchor=west] at ([xshift=0.65cm, yshift=-0.92cm]current page.north west) {%
+    \includegraphics[height=1.35cm]{assets/logo_ufape.png}%
+  };
+  \node[anchor=west, align=left, text=NavyDark] at ([xshift=1.9cm, yshift=-0.92cm]current page.north west) {%
+    {\small\bfseries UNIVERSIDADE FEDERAL DO AGRESTE DE PERNAMBUCO (UFAPE)}\\[2pt]%
+    {\scriptsize\color{SlateMuted} Bacharelado em Ciência da Computação $\cdot$ Segurança de Informação (2026.2)}%
+  };
+  \node[anchor=east] at ([xshift=-0.65cm, yshift=-0.92cm]current page.north east) {%
+    \includegraphics[height=0.98cm]{assets/logo_bcc.png}%
+  };
+
+  \node[anchor=west, fill=TealBCC, text=white, rounded corners=3pt, inner xsep=8pt, inner ysep=3pt, font=\scriptsize\bfseries]
+    at ([xshift=0.75cm, yshift=-2.65cm]current page.north west)
+    {TEMA 8 $\cdot$ ENTREGA CONSOLIDADA (SPRINTS 1 A 8) $\cdot$ ARTIGO RASCUNHO 1.0 (SBC)};
+
+  \node[anchor=north west, text width=14.0cm, text=white, align=left]
+    at ([xshift=0.75cm, yshift=-3.18cm]current page.north west) {%
+      {\fontsize{21}{25}\selectfont\bfseries Detecção Explicável de Botnets IoT com\\[2pt] Aprendizado de Máquina}\\[8pt]%
+      {\normalsize\color{TealLight} Desempenho, Generalização e Viabilidade em Borda no Dataset CICIoT2023}%
+    };
+
+  \node[anchor=south west, text width=14.4cm, text=white, align=left]
+    at ([xshift=0.75cm, yshift=0.52cm]current page.south west) {%
+      {\color{TealBCC}\rule{14.4cm}{0.6pt}}\\[6pt]%
+      {\footnotesize\bfseries Equipe (BCC / UFAPE) \hfill Prof. Sérgio Mendonça}\\[3pt]%
+      {\scriptsize
+        \textbf{Matheus Windson Libório Araújo} {\color{TealLight}(Dev)} \quad$\cdot$\quad
+        \textbf{Vinicius Freire Pereira} {\color{TealLight}(PO)} \quad$\cdot$\quad
+        \textbf{Fernando Vinicius dos Santos Almeida} {\color{TealLight}(SM)}
+      }\\[5pt]%
+      {\tiny\color{SlateBorder} Repositório público: \texttt{https://github.com/iMathyz/projeto-seguranca} \hfill Dezembro de 2026}%
+    };
+\end{tikzpicture}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 2 — CONTEXTO, LACUNAS E PERGUNTA DE PESQUISA
+% ==============================================================================
+\slidetag{INTRODUÇÃO}
+\begin{frame}{Contexto, Lacunas da Literatura e Pergunta de Pesquisa}
+\vspace{-0.08cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{cleanCard}[title={Por que Botnets IoT são críticas?}]
+      \scriptsize
+      \begin{itemize}
+        \setlength\itemsep{3.5pt}
+        \item Bilhões de câmeras IP, roteadores e sensores com \textbf{senhas padrão}, \textit{firmware} obsoleto e portas expostas.
+        \item \textbf{Mirai} recrutou $\approx$600 mil dispositivos via Telnet e lançou ataques DDoS em escala de Tbps \textcolor{SlateMuted}{[Antonakakis et al. 2017]}.
+        \item Mesmo com o \textbf{NIST IR 8259r1}, o parque legado exige \textbf{IDS inteligentes} baseados em fluxo \textcolor{SlateMuted}{[Fagan et al. 2026]}.
+        \item \textbf{CICIoT2023:} benchmark realista com \textbf{105 dispositivos IoT físicos} e 33 ataques em 7 categorias \textcolor{SlateMuted}{[Neto et al. 2023]}.
+      \end{itemize}
+    \end{cleanCard}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \begin{accentCard}[BurgundyUFAPE]{}
+      {\scriptsize\bfseries\color{BurgundyUFAPE} 1. Vazamento de Dados e Duplicatas}\\[1pt]
+      {\scriptsize \textit{Data snooping}, milhões de duplicatas e desbalanceamento inflacionam métricas próximas de 100\% \textcolor{SlateMuted}{[Arp et al. 2022; Flood et al. 2024]}.}
+    \end{accentCard}
+    \vspace{0.08cm}
+    \begin{accentCard}[AmberWarm]{}
+      {\scriptsize\bfseries\color{AmberWarm} 2. Opacidade Caixa-Preta no SOC}\\[1pt]
+      {\scriptsize Detectores complexos não explicam quais atributos geraram o alerta nem auditam atalhos espúrios \textcolor{SlateMuted}{[Neupane et al. 2022; Kalakoti et al. 2024]}.}
+    \end{accentCard}
+    \vspace{0.08cm}
+    \begin{accentCard}[TealBCC]{}
+      {\scriptsize\bfseries\color{TealBCC} 3. Ameaças Inéditas e Custo em Borda}\\[1pt]
+      {\scriptsize Poucos trabalhos medem queda em \textit{zero-day} (LOCO) junto à latência e RAM em borda \textcolor{SlateMuted}{[Sarhan et al. 2023; Almahaqeri et al. 2026]}.}
+    \end{accentCard}
+  \end{column}
+\end{columns}
+\vspace{0.14cm}
+\begin{bannerBox}[NavyDark]
+  {\scriptsize\bfseries\color{TealLight} PERGUNTA DE PESQUISA (TEMA 8):}\quad
+  {\scriptsize\bfseries ``Qual é o desempenho e a explicabilidade de modelos de aprendizado de máquina na detecção de botnets IoT com o CICIoT2023?''}
+\end{bannerBox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3 — GESTÃO ÁGIL E EXECUÇÃO DAS SPRINTS 1 A 8
+% ==============================================================================
+\slidetag{GESTÃO SCRUM \& GITHUB}
+\begin{frame}{Status Consolidado do Projeto: Sprints 1 a 8 (100\% Concluídas)}
+\vspace{-0.06cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.235\textwidth}
+    \begin{kpiCard}[TealBCC]{}
+      {\Large\bfseries\color{TealBCC} 22 / 22}\\[1.5pt]
+      {\scriptsize\bfseries Issues Fechadas}\\{\tiny\color{SlateMuted} 8 Milestones (S1–S8)}
+    \end{kpiCard}
+  \end{column}
+  \begin{column}{0.235\textwidth}
+    \begin{kpiCard}[NavyMid]{}
+      {\Large\bfseries\color{NavyMid} 24 Refs}\\[1.5pt]
+      {\scriptsize\bfseries DOIs Verificados}\\{\tiny\color{SlateMuted} 5 fichamentos-base}
+    \end{kpiCard}
+  \end{column}
+  \begin{column}{0.235\textwidth}
+    \begin{kpiCard}[AmberWarm]{}
+      {\Large\bfseries\color{AmberWarm} 2 Máqs.}\\[1.5pt]
+      {\scriptsize\bfseries Reprodutibilidade}\\{\tiny\color{SlateMuted} WSL2 + Google Colab}
+    \end{kpiCard}
+  \end{column}
+  \begin{column}{0.235\textwidth}
+    \begin{kpiCard}[BurgundyUFAPE]{}
+      {\Large\bfseries\color{BurgundyUFAPE} 15 Págs.}\\[1.5pt]
+      {\scriptsize\bfseries Artigo SBC (PDF)}\\{\tiny\color{SlateMuted} PR \#23 Merged na main}
+    \end{kpiCard}
+  \end{column}
+\end{columns}
+\vspace{0.14cm}
+\begin{cleanCard}
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \scriptsize
+  \renewcommand{\arraystretch}{1.20}
+  \begin{tabular}{@{}c l l l@{}}
+    \toprule
+    \rowcolor{NavyDark}
+    \color{white}\textbf{Sprint} & \color{white}\textbf{Datas} & \color{white}\textbf{Foco da Semana} & \color{white}\textbf{Evidência Entregue no GitHub (\texttt{iMathyz/projeto-seguranca})} \\
+    \midrule
+    \textbf{S1} & 29–30/10 & Iniciação e Backlog & Repositório, \texttt{README.md}, \texttt{.gitignore}, Board 4 colunas, papéis Scrum e 22 Issues. \\
+    \rowcolor{SlateRow}
+    \textbf{S2} & 05–06/11 & Revisão Bibliográfica I & 5 fichamentos completos em \texttt{docs/fichamentos/} + \texttt{referencias.md/.bib}. \\
+    \textbf{S3} & 12–13/11 & Revisão II e Metodologia & Seções ``Trabalhos Relacionados'' e ``Metodologia'' versionadas em \texttt{article/}. \\
+    \rowcolor{SlateRow}
+    \textbf{S4} & 19–20/11 & Setup da Implementação & \texttt{Code/setup\_env.sh/.ps1}, \texttt{requirements.txt}, diagrama + validação \textbf{WSL2 e Colab}. \\
+    \textbf{S5} & 26–27/11 & Implementação I (PoC) & \texttt{01\_prepare\_data.py}: ingestão real de 7,31M fluxos, limpeza, Parquet e split anti-vazamento. \\
+    \rowcolor{SlateRow}
+    \textbf{S6} & 03–04/12 & Implementação II & \texttt{02\_train\_models.py} + \texttt{03\_evaluate.py}: RF e XGBoost (Binário e 8 classes) em \texttt{results/}. \\
+    \textbf{S7} & 10–11/12 & Análise, LOCO, SHAP e Borda & \texttt{04\_explain\_edge.py}: Protocolo B (LOCO), SHAP \texttt{TreeExplainer} e modelo podado 364 KB. \\
+    \rowcolor{TealSoft}
+    \textbf{S8} & \textbf{17–18/12} & \textbf{Artigo Rascunho 1.0} & \textbf{PDF + LaTeX oficial SBC} (\texttt{article/artigo\_rascunho\_v1.0.pdf}) consolidado via \textbf{PR \#23}. \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{cleanCard}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4 — DATASET CICIOT2023 E BARREIRA ANTI-VAZAMENTO
+% ==============================================================================
+\slidetag{DADOS \& PRÉ-PROCESSAMENTO}
+\begin{frame}{Dataset CICIoT2023 e Barreira Anti-Vazamento}
+\vspace{-0.08cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.36\textwidth}
+    \begin{accentCard}[NavyMid]{}
+      {\scriptsize\bfseries\color{NavyMid} BLOCO CONTÍGUO REAL (\texttt{MERGED\_CSV})}\\[1.5pt]
+      {\scriptsize \textbf{10 partições} (\texttt{Merged01}–\texttt{Merged10})}\\
+      {\scriptsize \textbf{39 atributos} numéricos + \texttt{Label}}\\
+      {\scriptsize \textbf{Todas as 34 classes} (Benigno + 33 ataques em 7 categorias)}
+    \end{accentCard}
+    \vspace{0.08cm}
+    \begin{accentCard}[BurgundyUFAPE]{}
+      {\scriptsize\bfseries\color{BurgundyUFAPE} AUDITORIA DE LIMPEZA (PARQUET)}\\[1.5pt]
+      {\scriptsize Fluxos brutos: \textbf{7.307.342}}\\
+      {\scriptsize Removidos \texttt{NaN/$\pm$Inf}: \textbf{156}}\\
+      {\scriptsize Duplicatas exatas: \textbf{2.773.822 ($\approx$38,0\%)}}\\
+      {\scriptsize \textbf{Fluxos únicos finais: 4.533.364}}
+    \end{accentCard}
+    \vspace{0.08cm}
+    \begin{accentCard}[TealBCC]{}
+      {\scriptsize\bfseries\color{TealBCC} DIVISÃO ESTRITA POR PARTIÇÃO}\\[1.5pt]
+      {\scriptsize \textbf{Treino} (\texttt{01–07}): 2.909.167 {\tiny(442.412 estr.)}}\\
+      {\scriptsize \textbf{Validação} (\texttt{08–09}): 956.454}\\
+      {\scriptsize \textbf{Teste intacto} (\texttt{10}): \textbf{667.743 fluxos}}
+    \end{accentCard}
+  \end{column}
+  \begin{column}{0.61\textwidth}
+    \begin{cleanCard}[title={Figura 1 — Arquitetura do Pipeline Anti-Vazamento (\texttt{seed = 42})}]
+      \centering
+      \includegraphics[width=0.98\linewidth, height=3.40cm, keepaspectratio]{assets/figura1_pipeline.png}
+      \vspace{0.06cm}
+      \begin{flushleft}
+        \scriptsize
+        \textbf{Regra de ouro metodológica} \textcolor{SlateMuted}{[Arp et al. 2022; Flood et al. 2024]}:
+        \begin{itemize}
+          \setlength\itemsep{1.5pt}
+          \item Separação por partição contígua \textbf{antes} de qualquer estatística.
+          \item \texttt{RobustScaler.fit()} e pesos balanceados calculados \textbf{exclusivamente no treino}; apenas \texttt{transform()} na validação e no teste.
+          \item 100\% das classes raras (\texttt{Web-based}, \texttt{Brute Force}) preservadas.
+        \end{itemize}
+      \end{flushleft}
+    \end{cleanCard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5 — METODOLOGIA EXPERIMENTAL
+% ==============================================================================
+\slidetag{METODOLOGIA}
+\begin{frame}{Desenho Experimental: Modelos, Protocolos, SHAP e Borda}
+\vspace{-0.06cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.485\textwidth}
+    \begin{cleanCard}[title={1. Classificadores Avaliados (Comitês de Árvores)}]
+      \scriptsize
+      \begin{itemize}
+        \setlength\itemsep{3.5pt}
+        \item \textbf{Random Forest:} 150 árvores, \texttt{max\_depth=24}, \texttt{min\_samples\_leaf=2}, \texttt{class\_weight="balanced\_subsample"}.
+        \item \textbf{XGBoost (\texttt{hist}):} 200 árvores, \texttt{max\_depth=8}, \texttt{lr=0.1}, \texttt{subsample=0.8}, regularização $\alpha=0{,}1, \lambda=1{,}0$, \texttt{scale\_pos\_weight}.
+      \end{itemize}
+    \end{cleanCard}
+    \vspace{0.14cm}
+    \begin{cleanCard}[title={2. Protocolo A — Ataques Conhecidos}]
+      \scriptsize
+      \begin{itemize}
+        \setlength\itemsep{3.5pt}
+        \item Avaliação na partição retida \texttt{Merged10.csv} (\textbf{667.743} fluxos únicos).
+        \item Tarefas \textbf{Binária} (Benigno vs. Ataque) e \textbf{Multiclasse (8 categorias)}.
+        \item Métricas sensíveis a desbalanceamento: \textbf{Macro-F1}, \textbf{PR-AUC}, \textbf{ROC-AUC}, \textbf{FPR} e matrizes normalizadas \textcolor{SlateMuted}{[Saito \& Rehmsmeier 2015]}.
+      \end{itemize}
+    \end{cleanCard}
+  \end{column}
+  \begin{column}{0.485\textwidth}
+    \begin{cleanCard}[title={3. Protocolo B — Generalização LOCO (\textit{Zero-Day})}]
+      \scriptsize
+      \begin{itemize}
+        \setlength\itemsep{3.5pt}
+        \item \textit{Leave-One-Category-Out}: remove integralmente 1 categoria do treino (\texttt{Mirai}, \texttt{Recon}, \texttt{Spoofing} ou \texttt{Web-based}).
+        \item Reajusta \texttt{RobustScaler} em cada rodada e testa contra tráfego benigno inédito.
+        \item Quantifica a queda real de detecção (\textbf{$\Delta$Recall} em p.p.) \textcolor{SlateMuted}{[Sarhan et al. 2023]}.
+      \end{itemize}
+    \end{cleanCard}
+    \vspace{0.14cm}
+    \begin{cleanCard}[title={4. Explicabilidade (SHAP) e Viabilidade em Borda}]
+      \scriptsize
+      \begin{itemize}
+        \setlength\itemsep{3.5pt}
+        \item \textbf{SHAP \texttt{TreeExplainer}} \textcolor{SlateMuted}{[Lundberg et al. 2020]}: importância global (\textit{beeswarm}, 2.000 fluxos) + auditoria local (\textit{waterfall}) de erros.
+        \item \textbf{Poda guiada por SHAP:} retreinamento do \textbf{XGBoost Podado (Top-20)} medindo disco (MB), pico de RAM e latência ($\mu$s/fluxo, micro-lotes de 1.024).
+      \end{itemize}
+    \end{cleanCard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 6 — RESULTADOS PROTOCOLO A (BINÁRIA)
+% ==============================================================================
+\slidetag{RESULTADOS $\cdot$ PROTOCOLO A}
+\begin{frame}{Classificação Binária: XGBoost Corta Falsos Positivos em 4$\times$}
+\vspace{-0.08cm}
+\begin{cleanCard}
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \scriptsize
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}l r r r r r r r@{}}
+    \toprule
+    \rowcolor{NavyDark}
+    \color{white}\textbf{Tarefa / Modelo (Teste: 667.743 fluxos únicos)} & \color{white}\textbf{Acc (\%)} & \color{white}\textbf{Prec (\%)} & \color{white}\textbf{Rec (\%)} & \color{white}\textbf{Macro-F1} & \color{white}\textbf{ROC-AUC} & \color{white}\textbf{PR-AUC} & \color{white}\textbf{FPR (\%)} \\
+    \midrule
+    Binária — Random Forest & \textbf{98,77} & 99,78 & \textbf{98,96} & \textbf{0,9109} & 0,9970 & 0,9999 & 6,80 \\
+    \rowcolor{TealSoft}
+    \textbf{Binária — XGBoost} & 98,50 & \textbf{99,94} & 98,51 & 0,8992 & \textbf{0,9974} & \textbf{0,9999} & \textbf{1,70} \\
+    \midrule
+    \color{SlateMuted}Ref. — RF [Neto et al. 2023]* & \color{SlateMuted}99,68 & \color{SlateMuted}--- & \color{SlateMuted}--- & \color{SlateMuted}0,9653 & \color{SlateMuted}--- & \color{SlateMuted}--- & \color{SlateMuted}--- \\
+    \color{SlateMuted}Ref. — XGBoost [Almahaqeri et al. 2026]* & \color{SlateMuted}99,61 & \color{SlateMuted}--- & \color{SlateMuted}--- & \color{SlateMuted}0,9950 & \color{SlateMuted}--- & \color{SlateMuted}--- & \color{SlateMuted}--- \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{cleanCard}
+\vspace{0.10cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.65\textwidth}
+    \begin{cleanCard}
+      \centering
+      \includegraphics[width=\linewidth, height=3.30cm, keepaspectratio]{assets/figura2_curvas_binaria.png}
+    \end{cleanCard}
+  \end{column}
+  \begin{column}{0.325\textwidth}
+    \begin{accentCard}[TealBCC]{}
+      {\scriptsize\bfseries\color{TealBCC} 4$\times$ Menos Falsos Alarmes}\\[1.5pt]
+      {\scriptsize XGBoost gera apenas \textbf{361 FP} em 21.180 benignos (\textbf{1,70\%}), contra \textbf{1.441 FP} (\textbf{6,80\%}) no RF — corte de \textbf{75\%} na fadiga do SOC.}
+    \end{accentCard}
+    \vspace{0.08cm}
+    \begin{accentCard}[NavyMid]{}
+      {\scriptsize\bfseries\color{NavyMid} Por que difere da literatura?*}\\[1.5pt]
+      {\scriptsize Literatura reporta $>99{,}6\%$ sem remover os \textbf{38\% de duplicatas exatas} nem separar por partição contígua.}
+    \end{accentCard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7 — RESULTADOS PROTOCOLO A (8 CLASSES)
+% ==============================================================================
+\slidetag{RESULTADOS $\cdot$ 8 CLASSES}
+\begin{frame}{Classificação em 8 Categorias: Mirai Perfeito e Desbalanceamento}
+\vspace{-0.08cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{cleanCard}
+      \centering
+      \includegraphics[width=\linewidth, height=5.45cm, keepaspectratio]{assets/figura3_cm_multiclass_rf.png}
+    \end{cleanCard}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \begin{cleanCard}[title={Métricas Globais (8 Classes)}]
+      \centering
+      \resizebox{\linewidth}{!}{%
+      \scriptsize
+      \renewcommand{\arraystretch}{1.12}
+      \begin{tabular}{@{}l r r r r@{}}
+        \toprule
+        \textbf{Modelo} & \textbf{Acc} & \textbf{Macro-F1} & \textbf{ROC-AUC} & \textbf{PR-AUC} \\
+        \midrule
+        Random Forest & \textbf{76,12\%} & \textbf{0,6789} & 0,9755 & 0,7347 \\
+        XGBoost & 75,32\% & 0,6498 & \textbf{0,9766} & \textbf{0,7473} \\
+        \bottomrule
+      \end{tabular}%
+      }
+    \end{cleanCard}
+    \vspace{0.07cm}
+    \begin{accentCard}[TealBCC]{}
+      {\scriptsize\bfseries\color{TealBCC} 1. Mirai e Categorias Principais:}
+      {\scriptsize detecção quase perfeita de \textbf{Mirai} (\textbf{F1 = 0,9976} em ambos), \textbf{Spoofing} (0,88), \textbf{Benign} (0,83) e \textbf{Recon} (0,75).}
+    \end{accentCard}
+    \vspace{0.06cm}
+    \begin{accentCard}[AmberWarm]{}
+      {\scriptsize\bfseries\color{AmberWarm} 2. Confusão DDoS $\leftrightarrow$ DoS:}
+      {\scriptsize 30,6\% dos fluxos DDoS são rotulados como DoS (ambos volumétricos) — reduz acurácia, mas \textbf{mantém o alerta malicioso ativo}.}
+    \end{accentCard}
+    \vspace{0.06cm}
+    \begin{accentCard}[BurgundyUFAPE]{}
+      {\scriptsize\bfseries\color{BurgundyUFAPE} 3. Classes Ultraminoritárias:}
+      {\scriptsize \texttt{Web-based} (0,08\%; F1 0,26) e \texttt{Brute Force} (0,04\%; F1 0,31) provam por que acurácia isolada engana.}
+    \end{accentCard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 8 — GENERALIZAÇÃO LOCO (PROTOCOLO B)
+% ==============================================================================
+\slidetag{PROTOCOLO B $\cdot$ LOCO}
+\begin{frame}{Generalização para Ataques Não Vistos (Protocolo LOCO)}
+\vspace{-0.06cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.53\textwidth}
+    \begin{cleanCard}
+      \centering
+      \includegraphics[width=\linewidth, height=3.85cm, keepaspectratio]{assets/figura4_loco.png}
+    \end{cleanCard}
+    \vspace{0.10cm}
+    \begin{bannerBox}[NavyMid]
+      {\scriptsize \textbf{Conclusão LOCO:} \textbf{Random Forest} preservou maior generalização fora da distribuição em todas as 3 categorias não volumétricas, enquanto o \textbf{XGBoost} se especializou demais nas fronteiras dos ataques conhecidos.}
+    \end{bannerBox}
+  \end{column}
+  \begin{column}{0.44\textwidth}
+    \begin{cleanCard}[title={Tabela 4 — Queda de Cobertura ($\Delta$Recall)}]
+      \centering
+      \resizebox{\linewidth}{!}{%
+      \scriptsize
+      \renewcommand{\arraystretch}{1.14}
+      \begin{tabular}{@{}l l r r@{}}
+        \toprule
+        \textbf{Retida} & \textbf{Modelo} & \textbf{Rec. NV} & \textbf{$\Delta$Rec (p.p.)} \\
+        \midrule
+        \texttt{Mirai} & RF & \textbf{100,00\%} & 0,00 \\
+        \texttt{Mirai} & XGB & \textbf{100,00\%} & 0,00 \\
+        \rowcolor{SlateRow}
+        \texttt{Recon} & RF & \textbf{35,50\%} & $-$25,86 \\
+        \rowcolor{SlateRow}
+        \texttt{Recon} & XGB & 19,55\% & $-$25,28 \\
+        \texttt{Spoofing} & RF & \textbf{52,24\%} & $-$34,98 \\
+        \rowcolor{RoseSoft}
+        \texttt{Spoofing} & XGB & 21,45\% & \textbf{\color{BurgundyUFAPE}$-$60,51} \\
+        \rowcolor{SlateRow}
+        \texttt{Web-based} & RF & \textbf{60,83\%} & 0,00 \\
+        \rowcolor{SlateRow}
+        \texttt{Web-based} & XGB & 25,42\% & $-$8,85 \\
+        \bottomrule
+      \end{tabular}%
+      }
+    \end{cleanCard}
+    \vspace{0.10cm}
+    \begin{accentCard}[TealBCC]{}
+      {\scriptsize\bfseries Transferência Volumétrica (\texttt{Mirai}):}
+      {\scriptsize mesmo 100\% omitido do treino, mantém \textbf{100\% de Recall} (\texttt{PR-AUC = 1,0000}) pela assinatura de rajada compartilhada com DDoS/DoS.}
+    \end{accentCard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 9 — EXPLICABILIDADE SHAP (GLOBAL + LOCAL)
+% ==============================================================================
+\slidetag{EXPLICABILIDADE $\cdot$ SHAP}
+\begin{frame}{Auditoria Explicável via SHAP (\texttt{TreeExplainer}): Global e Local}
+\vspace{-0.06cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.485\textwidth}
+    \begin{cleanCard}[title={Figura 5 — Importância Global (\textit{Beeswarm}, XGBoost)}]
+      \centering
+      \includegraphics[height=3.75cm, keepaspectratio]{assets/figura5_shap_beeswarm.png}
+    \end{cleanCard}
+  \end{column}
+  \begin{column}{0.485\textwidth}
+    \begin{cleanCard}[title={Figura 6 — Auditoria Local de Falso Positivo (\textit{Waterfall})}]
+      \centering
+      \includegraphics[height=3.75cm, keepaspectratio]{assets/figura6_shap_waterfall_fp.png}
+    \end{cleanCard}
+  \end{column}
+\end{columns}
+\vspace{0.10cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.485\textwidth}
+    \begin{accentCard}[TealBCC]{}
+      {\scriptsize\bfseries\color{TealBCC} Sinais físicos genuínos de botnet:}
+      {\scriptsize \texttt{Number} ($|\text{SHAP}|=5{,}46$), \texttt{Tot sum}, \texttt{Max}, \texttt{IAT}, \texttt{AVG}, \texttt{Rate} e \texttt{syn\_flag\_number} refletem rajadas volumétricas reais.}
+    \end{accentCard}
+  \end{column}
+  \begin{column}{0.485\textwidth}
+    \begin{accentCard}[BurgundyUFAPE]{}
+      {\scriptsize\bfseries\color{BurgundyUFAPE} Atalho estatístico auditado (\texttt{HTTPS}):}
+      {\scriptsize 2º atributo mais influente ($0{,}782$); empurra predições para Benigno, explicando FPs em tráfego legítimo não-HTTPS e evasão em \texttt{Web-based}.}
+    \end{accentCard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10 — VIABILIDADE EM BORDA IOT
+% ==============================================================================
+\slidetag{BORDA IOT $\cdot$ PODA SHAP}
+\begin{frame}{Viabilidade em Borda: XGBoost Podado (Top-20 SHAP)}
+\vspace{-0.06cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.315\textwidth}
+    \begin{kpiCard}[TealBCC]{}
+      {\Large\bfseries\color{TealBCC} 364 KB}\\[1.5pt]
+      {\scriptsize\bfseries Tamanho em Disco}\\{\tiny\color{SlateMuted} \textbf{54$\times$ menor} que RF (19,67 MB)}
+    \end{kpiCard}
+  \end{column}
+  \begin{column}{0.315\textwidth}
+    \begin{kpiCard}[NavyMid]{}
+      {\Large\bfseries\color{NavyMid} 0,130 MB}\\[1.5pt]
+      {\scriptsize\bfseries Pico de RAM em Inferência}\\{\tiny\color{SlateMuted} \textbf{23$\times$ menor} que RF (3,05 MB)}
+    \end{kpiCard}
+  \end{column}
+  \begin{column}{0.315\textwidth}
+    \begin{kpiCard}[AmberWarm]{}
+      {\Large\bfseries\color{AmberWarm} 1,795 $\mu$s}\\[1.5pt]
+      {\scriptsize\bfseries Latência Média por Fluxo}\\{\tiny\color{SlateMuted} \textbf{$-$67,5\%} vs. XGB full ($\Delta$F1 = $-$0,0082)}
+    \end{kpiCard}
+  \end{column}
+\end{columns}
+\vspace{0.12cm}
+\begin{cleanCard}[title={Tabela 5 — Custo Computacional (CPU x86\_64, micro-lotes de 1.024 fluxos)}]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \scriptsize
+  \renewcommand{\arraystretch}{1.16}
+  \begin{tabular}{@{}l c r r r r r@{}}
+    \toprule
+    \rowcolor{NavyDark}
+    \color{white}\textbf{Modelo / Configuração} & \color{white}\textbf{Atrib.} & \color{white}\textbf{Disco (MB)} & \color{white}\textbf{RAM Pico (MB)} & \color{white}\textbf{Lat. Média ($\mu$s)} & \color{white}\textbf{Lat. P95 ($\mu$s)} & \color{white}\textbf{Macro-F1} \\
+    \midrule
+    Random Forest (completo) & 39 & 19,673 & 3,047 & 93,521 & 95,761 & \textbf{0,9109} \\
+    XGBoost (completo) & 39 & 0,936 & \textbf{0,130} & 5,528 & 15,539 & 0,8992 \\
+    \rowcolor{TealSoft}
+    \textbf{XGBoost Podado (Top-20 SHAP)} & \textbf{20} & \textbf{0,364} & \textbf{0,130} & \textbf{1,795} & \textbf{4,539} & 0,8910 \\
+    \midrule
+    \color{SlateMuted}Ref. — XGBoost [Almahaqeri et al. 2026]* & \color{SlateMuted}23 & \color{SlateMuted}--- & \color{SlateMuted}--- & \color{SlateMuted}0,355 & \color{SlateMuted}--- & \color{SlateMuted}0,995 (bin.) \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{cleanCard}
+\vspace{0.10cm}
+\begin{accentCard}[NavyMid]{}
+  {\scriptsize \textbf{Nota prática de engenharia:} a poda de 48,7\% dos atributos atinge \textbf{$>$550 mil fluxos/s} em micro-lotes. Em chamadas unitárias via Python (\texttt{batch=1}), o \textit{overhead} de interpretador sobe para $\approx$2,38 ms/fluxo — indicando que \textit{gateways} ARM em produção devem usar \textbf{micro-lotes} ou exportação nativa em \textbf{C/ONNX}.}
+\end{accentCard}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 11 — ARTIGO RASCUNHO 1.0 (SBC) E REPRODUTIBILIDADE
+% ==============================================================================
+\slidetag{ARTIGO SBC \& REPRODUTIBILIDADE}
+\begin{frame}{Artigo Rascunho 1.0 (Formato SBC) e Validação em 2 Máquinas}
+\vspace{-0.06cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.485\textwidth}
+    \begin{cleanCard}[title={Artigo Compilado — Formato Oficial SBC (15 Págs.)}]
+      \scriptsize
+      \begin{itemize}
+        \setlength\itemsep{4pt}
+        \item \textbf{Arquivo final na \texttt{main}:} \texttt{article/artigo\_rascunho\_v1.0.pdf} + pacote LaTeX completo em \texttt{article/sbc/} (Overleaf/Tectonic).
+        \item \textbf{Estrutura integral:} Título, 3 autores UFAPE/BCC, \textit{Abstract}, \textit{Resumo}, Seções 1 a 5 completas (zero pendências).
+        \item \textbf{Rigor visual e bibliográfico:} 5 Tabelas numeradas, 6 Figuras em 300 DPI e \textbf{24 referências verificadas com DOIs}.
+        \item \textbf{Ética e Código de Conduta SBC:} ambiente isolado com dados públicos e declaração explícita de uso auxiliar de IA generativa (Seção 3.4).
+      \end{itemize}
+    \end{cleanCard}
+  \end{column}
+  \begin{column}{0.485\textwidth}
+    \begin{accentCard}[TealBCC]{}
+      {\footnotesize\bfseries\color{TealBCC} Máquina 1 — Ambiente Local (WSL2 Ubuntu)}\\[2pt]
+      {\scriptsize \texttt{Python 3.12.3} $\cdot$ 16 núcleos $\cdot$ 15,48 GB RAM}\\
+      {\scriptsize Execução integral dos 4 scripts sobre \textbf{7,31 milhões de fluxos reais} do CICIoT2023 (\texttt{Merged01}–\texttt{Merged10}).}
+    \end{accentCard}
+    \vspace{0.12cm}
+    \begin{accentCard}[NavyMid]{}
+      {\footnotesize\bfseries\color{NavyMid} Máquina 2 — Nuvem (Google Colab $\cdot$ Issue \#14)}\\[2pt]
+      {\scriptsize \texttt{Linux 6.6.159+} $\cdot$ \texttt{Python 3.13.18} $\cdot$ 2 vCPU $\cdot$ 12,67 GB RAM}\\
+      {\scriptsize \textbf{Bug real corrigido:} detecção automática de container Colab sem \texttt{ensurepip} em \texttt{Code/setup\_env.sh}.}\\
+      {\scriptsize \textbf{Resultado:} 11 pacotes validados (14s) + \textit{smoke test} completo (36s, 22 artefatos em \texttt{results/}).}
+    \end{accentCard}
+    \vspace{0.10cm}
+    \begin{bannerBox}[NavyDark]
+      {\scriptsize \textbf{Colab em 1 clique:} \texttt{notebooks/validacao\_ambiente\_colab.ipynb}}
+    \end{bannerBox}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12 — LIMITAÇÕES, PRÓXIMOS PASSOS (S9–S12) E ENCERRAMENTO
+% ==============================================================================
+\slidetag{PRÓXIMOS PASSOS}
+\begin{frame}{Limitações, Reta Final (Sprints 9–12) e Encerramento}
+\vspace{-0.06cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.475\textwidth}
+    \begin{cleanCard}[title={Limitações Assumidas com Transparência}]
+      \scriptsize
+      \begin{itemize}
+        \setlength\itemsep{4pt}
+        \item \textbf{\textit{Design smells} da base:} 38\% de linhas duplicadas exatas no CICIoT2023 reforçam vieses de coleta laboratorial.
+        \item \textbf{Recorte de partições:} 10 das 63 partições \texttt{MERGED\_CSV} (preservando integralmente todas as 34 classes).
+        \item \textbf{Falácia da taxa base:} em redes reais ($>$99\% benignas), mesmo FPR de 1,70\% requer calibração de limiar/agregação temporal.
+        \item \textbf{Robustez adversarial:} árvores sem treino adversarial são vulneráveis à manipulação de \texttt{Number}, \texttt{IAT} e \texttt{HTTPS}.
+      \end{itemize}
+    \end{cleanCard}
+  \end{column}
+  \begin{column}{0.495\textwidth}
+    \begin{cleanCard}[title={Plano de Conclusão — Semanas 9 a 12}]
+      \scriptsize
+      \begin{itemize}
+        \setlength\itemsep{4pt}
+        \item \textbf{\color{TealBCC}Semana 9 (Refinamento):} Artigo 1.1 com refinamento da Conclusão, Trabalhos Futuros e Issues de estilo/coesão.
+        \item \textbf{\color{NavyMid}Semana 10 (Revisão Final):} Revisão ortográfica SBC + \textbf{comprovante de verificação de plágio/similaridade}.
+        \item \textbf{\color{AmberWarm}Semana 11 (Ensaio):} Refinamento final dos slides, \textit{timing} e preparação de \textit{Q\&A} para a defesa.
+        \item \textbf{\color{BurgundyUFAPE}Semana 12 (Defesa Pública):} Entrega do PDF final, código consolidado e criação da tag oficial \texttt{v1.0-final}.
+      \end{itemize}
+    \end{cleanCard}
+  \end{column}
+\end{columns}
+\vspace{0.14cm}
+\begin{bannerBox}[NavyDark]
+  \noindent\begin{minipage}[c]{0.68\linewidth}
+    {\normalsize\bfseries Obrigado!}\\[2pt]
+    {\scriptsize\color{TealLight} Repositório, Código, Artigo SBC e Colab: \texttt{https://github.com/iMathyz/projeto-seguranca}}
+  \end{minipage}\hfill%
+  \begin{minipage}[c]{0.30\linewidth}
+    \raggedleft
+    {\scriptsize\color{SlateBorder} Matheus Windson $\cdot$ Vinicius Freire\\Fernando Almeida (BCC / UFAPE)}
+  \end{minipage}
+\end{bannerBox}
+\end{frame}
+
+\end{document}
