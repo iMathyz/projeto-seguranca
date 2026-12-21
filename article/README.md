@@ -29,7 +29,7 @@ pdflatex artigo_sbc.tex && bibtex artigo_sbc && pdflatex artigo_sbc.tex && pdfla
 ```
 
 ## Arquivos nesta Pasta
-* `sbc/` — Pacote LaTeX oficial SBC completo (`artigo_sbc.tex`, estilos SBC, `referencias.bib`, `figuras/*.png` e `artigo_sbc.pdf`).
+* `sbc/` — Pacote LaTeX oficial SBC completo (`artigo_sbc.tex`, estilos SBC, `referencias.bib`, `figuras/*.png`).
 * `artigo_rascunho_v1.0.pdf` — PDF final compilado do Rascunho 1.0 em formato SBC (na branch `draft/artigo-v1.0` / PR `#23`).
 * `artigo_rascunho_v1.0.md` — Versão consolidada em Markdown do Rascunho 1.0 com todos os resultados reais (na branch `draft/artigo-v1.0` / PR `#23`).
 * `rascunho_artigo_v0.md` — Espelho versionado em Markdown atualizado ao longo das Sprints 3–7.
