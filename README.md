@@ -23,7 +23,7 @@ Projeto de Pesquisa e Desenvolvimento da disciplina **Segurança de Informação
 * **Artigo Científico — Rascunho 1.0 (Formato SBC, PDF compilado — 15 págs.):** [Visualizar `article/artigo_rascunho_v1.0.pdf`](article/artigo_rascunho_v1.0.pdf)
 * **Código-Fonte LaTeX SBC (pronto para Overleaf):** [`article/sbc/`](article/sbc/)
 * **Pull Request da Sprint 8 (Revisão do PO):** [PR #23 (`draft/artigo-v1.0` → `main`)](https://github.com/iMathyz/projeto-seguranca/pull/23)
-* **Apresentação para Vídeo — S1 a S8 (12 slides 16:9 em PDF):** [Visualizar `presentation/apresentacao_rascunho_s8.pdf`](presentation/apresentacao_rascunho_s8.pdf) · [Roteiro de Narração (~5 min)](presentation/roteiro_video_s8.md)
+* **Apresentação para Vídeo — S1 a S8 (12 slides 16:9 em PDF):** [Visualizar `presentation/apresentacao_rascunho_s8.pdf`](presentation/apresentacao_rascunho_s8.pdf)
 * **Issues e Milestones (S1–S8):** <https://github.com/iMathyz/projeto-seguranca/issues>
 * **Plano de Ação – Sprints 1 a 8 (Google Docs):** [Abrir Aba 2](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.vlrdorxqhaw4) · [Rascunho histórico ABNT (Aba 1)](https://docs.google.com/document/d/1FvUXQD5ppaKmGk2WPMKUO-sy2PNscPQWDhY7tE8fk68/edit?tab=t.0)
 
@@ -65,7 +65,7 @@ projeto-seguranca/
 │   ├── fichamentos/                   # Fichamentos dos 5 artigos-base do Tema 8 (S2)
 │   └── sprint_reviews/                # Roteiros cronometrados (≤ 5 min) para S1–S8
 ├── results/                           # Métricas (JSON/CSV) e figuras reais (PNG 300 DPI)
-├── presentation/                      # Slides 16:9 (Beamer PDF/LaTeX) e roteiro do vídeo (S8)
+├── presentation/                      # Slides 16:9 da apresentação (Beamer PDF/LaTeX, S8)
 ├── article/                           # Artigo oficial em Formato SBC (LaTeX + PDF) e Markdown (S3–S8)
 │   ├── sbc/                           # Fonte LaTeX SBC (artigo_sbc.tex, estilos, .bib, figuras 300 DPI)
 │   ├── artigo_rascunho_v1.0.pdf       # PDF compilado do Rascunho 1.0 (em PR #23 / draft/artigo-v1.0)
